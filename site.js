@@ -56,63 +56,86 @@ $('secoes').addEventListener('click', e => { if (e.target.closest('a')) menu(fal
 addEventListener('pointerdown', e => { if (!e.target.closest('#topo')) menu(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
 
-/* ---------- contas: ficam só neste navegador; a senha nunca é guardada, só o resultado do PBKDF2 ---------- */
-const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-async function misturar(senha, sal) {
-  if (!globalThis.crypto?.subtle) throw new Error('sem-cripto');
-  const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
-  const s = new Uint8Array(sal.match(/../g).map(h => parseInt(h, 16)));
-  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: s, iterations: 210000, hash: 'SHA-256' }, chave, 256));
+/* ---------- contas: guardadas no banco de dados do ARKON (Neon) ---------- */
+const CONTAS = 'https://br-dry-glitter-bml0ajf7-conta.compute.c-18.us-east-1.aws.neon.tech/';
+async function banco(rota, corpo, token) {
+  let r; try { r = await fetch(CONTAS + rota, { method: 'POST', signal: AbortSignal.timeout?.(20000), headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) }, body: JSON.stringify(corpo || {}) }); }
+  catch { throw new Error('sem_rede'); }
+  const d = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error(d?.erro || 'falhou'); e.status = r.status; throw e; }
+  return d;
 }
-const contas = () => guarda.ler('contas') || {};
-let criando = false;
-function modo(c) {
-  criando = c; $('aba-criar').setAttribute('aria-selected', c); $('aba-entrar').setAttribute('aria-selected', !c);
-  $('repete').hidden = $('nota').hidden = !c; $('enviar').textContent = c ? 'Criar conta' : 'Entrar'; $('senha').autocomplete = c ? 'new-password' : 'current-password'; $('recado').textContent = '';
+// "Continuar conectado" guarda a sessão no navegador; sem ele, ela some ao fechar a aba
+const sessao = {
+  ler() { try { return JSON.parse(sessionStorage.getItem('arkon.conta')) || guarda.ler('conta'); } catch { return guarda.ler('conta'); } },
+  por(d, fica) { const s = { nome: d.nome, token: d.token, fica }; this.tirar(); if (fica) guarda.por('conta', s); else try { sessionStorage.setItem('arkon.conta', JSON.stringify(s)); } catch {} return s; },
+  tirar() { guarda.tirar('conta'); try { sessionStorage.removeItem('arkon.conta'); } catch {} }
+};
+guarda.tirar('contas'); guarda.tirar('sessao');   // contas antigas, que só existiam neste navegador
+let tela = 'entrar';   // entrar, criar, esqueci (pede o código) ou trocar (código e senha nova)
+function modo(t) {
+  tela = t; const criar = t === 'criar', trocar = t === 'trocar', nova = criar || trocar;
+  $('aba-criar').setAttribute('aria-selected', criar); $('aba-entrar').setAttribute('aria-selected', !criar);
+  $('batismo').hidden = $('nota').hidden = !criar; $('carta').hidden = !trocar; $('segredo').hidden = t === 'esqueci'; $('repete').hidden = !nova; $('fica').hidden = !(criar || t === 'entrar'); $('esqueci').hidden = t !== 'entrar';
+  $('senha').autocomplete = nova ? 'new-password' : 'current-password'; $('rotulo-senha').textContent = trocar ? 'Senha nova' : 'Senha'; $('recado').textContent = ''; $('recado').className = '';
+  $('enviar').textContent = { entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Enviar código', trocar: 'Trocar senha' }[t];
 }
-$('aba-criar').onclick = () => { modo(true); if (!toque) $('nome').focus(); }; $('aba-entrar').onclick = () => { modo(false); if (!toque) $('nome').focus(); };
+const primeiro = () => $({ criar: 'nome', trocar: 'codigo' }[tela] || 'email');
+const focar = () => { if (!toque) primeiro().focus(); };
+$('aba-criar').onclick = () => { modo('criar'); focar(); }; $('aba-entrar').onclick = () => { modo('entrar'); focar(); }; $('esqueci').onclick = () => { modo('esqueci'); avisar('Digite o e-mail da conta. Mandamos um código para trocar a senha.'); focar(); };
 $('olho').onclick = () => {
   const ver = $('senha').type === 'password'; $('senha').type = $('senha2').type = ver ? 'text' : 'password';
   $('olho').textContent = ver ? 'Ocultar' : 'Mostrar'; $('olho').setAttribute('aria-pressed', ver); $('olho').setAttribute('aria-label', ver ? 'Ocultar a senha' : 'Mostrar a senha');
 };
-function recusar(texto, campo) { $('recado').textContent = texto; campo?.focus(); return false; }
+function recusar(texto, campo) { $('recado').className = ''; $('recado').textContent = texto; campo?.focus(); return false; }
+function avisar(texto) { $('recado').className = 'bom'; $('recado').textContent = texto; return false; }
 async function autenticar() {
-  const nome = $('nome').value.trim().replace(/\s+/g, ' '), senha = $('senha').value, id = nome.toLowerCase(), todas = contas();
-  if (nome.length < 3) return recusar('O nome precisa de pelo menos 3 letras.', $('nome'));
+  const nome = $('nome').value.trim().replace(/\s+/g, ' '), email = $('email').value.trim().toLowerCase(), senha = $('senha').value, codigo = $('codigo').value.replace(/\D/g, '');
+  if (tela === 'criar' && !/^[A-Za-zÀ-ÖØ-öø-ÿ0-9_ -]{3,14}$/.test(nome)) return recusar('O nome precisa ter de 3 a 14 letras ou números.', $('nome'));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return recusar('Digite um e-mail válido.', $('email'));
+  if (tela === 'esqueci') { await banco('esqueci', { email }); $('codigo').value = $('senha').value = $('senha2').value = ''; modo('trocar'); focar(); return avisar('Se esse e-mail tiver conta, o código chega em instantes. Veja também o spam.'); }
+  if (tela === 'trocar' && codigo.length !== 6) return recusar('Digite os 6 números do código que chegou no e-mail.', $('codigo'));
   if (!senha) return recusar('Digite a senha.', $('senha'));
-  if (criando) {
-    if (Object.hasOwn(todas, id)) return recusar('Esse nome já tem conta aqui. Use Entrar.', $('nome'));
-    if (senha.length < 6) return recusar('A senha precisa de pelo menos 6 caracteres.', $('senha'));
+  if (tela !== 'entrar') {
+    if (senha.length < 8) return recusar('A senha precisa de pelo menos 8 caracteres.', $('senha'));
     if (senha !== $('senha2').value) return recusar('As duas senhas estão diferentes.', $('senha2'));
-    const sal = hex(crypto.getRandomValues(new Uint8Array(16)));
-    todas[id] = { nome, sal, hash: await misturar(senha, sal) }; guarda.por('contas', todas); return nome;
   }
-  if (!Object.hasOwn(todas, id)) return recusar('Não há conta com esse nome neste navegador. Toque em Criar conta.', $('nome'));
-  if (await misturar(senha, todas[id].sal) !== todas[id].hash) { $('senha').value = ''; return recusar('Senha errada. Tente de novo.', $('senha')); }
-  return todas[id].nome;
+  if (tela === 'criar') return banco('criar', { nome, email, senha });
+  if (tela === 'trocar') await banco('trocar', { email, codigo, senha });
+  return banco('entrar', { email, senha });
 }
-const abrirAcesso = c => { modo(c); menu(false); $('acesso').showModal(); if (toque) document.activeElement?.blur(); else $('nome').focus(); };
-$('ir-entrar').onclick = () => abrirAcesso(false); $('ir-criar').onclick = () => abrirAcesso(true);
+const ERROS = {
+  sem_rede: ['Sem conexão com o servidor de contas. Confira a internet e tente de novo.'], errado: ['E-mail ou senha errados. Tente de novo.', 'senha'],
+  nome_usado: ['Esse nome já tem dono. Escolha outro.', 'nome'], nome_invalido: ['O nome precisa ter de 3 a 14 letras ou números.', 'nome'],
+  email_usado: ['Esse e-mail já tem conta. Use Entrar.', 'email'], email_invalido: ['Esse e-mail não foi aceito. Confira se está certo.', 'email'],
+  senha_curta: ['A senha precisa de pelo menos 8 caracteres.', 'senha'], codigo_errado: ['Código errado ou vencido. Confira os números ou peça outro.', 'codigo'],
+  muitas_tentativas: ['Muitas tentativas seguidas. Espere alguns minutos.'], bloqueada: ['Esta conta está bloqueada.']
+};
+const abrirAcesso = t => { modo(t); menu(false); $('acesso').showModal(); if (toque) document.activeElement?.blur(); else primeiro().focus(); };
+$('ir-entrar').onclick = () => abrirAcesso('entrar'); $('ir-criar').onclick = () => abrirAcesso('criar');
 $('fechar').onclick = () => $('acesso').close();
 $('acesso').onclick = e => { if (e.target === $('acesso')) $('acesso').close(); };
-$('acesso').onclose = () => { $('senha').value = $('senha2').value = ''; };
+$('acesso').onclose = () => { $('senha').value = $('senha2').value = $('codigo').value = ''; };
 function mostrarConta(nome) {
   $('ir-entrar').hidden = $('ir-criar').hidden = !!nome; $('quem').hidden = $('sair').hidden = $('sair-menu').hidden = !nome; $('quem').textContent = nome || '';
 }
 let ocupado = false;
 $('entrada').onsubmit = async e => {
   e.preventDefault(); if (ocupado) return; ocupado = true; $('recado').textContent = '';
-  let nome = false;
-  try { nome = await autenticar(); }
-  catch (x) { recusar(x.message === 'sem-cripto' ? 'Este navegador não permite proteger a senha neste endereço. Abra o site por https.' : 'Não deu certo agora. Tente de novo.'); }
-  if (nome) {
-    if ($('lembrar').checked) guarda.por('sessao', nome.toLowerCase()); else guarda.tirar('sessao');
-    mostrarConta(nome); $('acesso').close(); tocar('fogo'); cena?.faiscar($('quem'), 40, 1.3); cena?.faiscar($('logo-inicio'), 60, 1.8);
-  }
+  const rotulo = $('enviar').textContent; $('enviar').disabled = true; $('enviar').textContent = 'Aguarde...'; let d = false;
+  try { d = await autenticar(); }
+  catch (x) { const [texto, campo] = ERROS[x.message] || ['Não deu certo agora. Tente de novo em instantes.']; recusar(texto, campo && !$(campo).closest('[hidden]') ? $(campo) : null); }
+  if ($('enviar').textContent === 'Aguarde...') $('enviar').textContent = rotulo;
+  if (d) { mostrarConta(sessao.por(d, $('lembrar').checked).nome); $('acesso').close(); tocar('fogo'); cena?.faiscar($('quem'), 40, 1.3); cena?.faiscar($('logo-inicio'), 60, 1.8); }
+  $('enviar').disabled = false;
   ocupado = false;
 };
-$('sair').onclick = $('sair-menu').onclick = () => { guarda.tirar('sessao'); mostrarConta(''); menu(false); $('ir-entrar').focus(); };
-{ const id = guarda.ler('sessao'); mostrarConta(id && Object.hasOwn(contas(), id) ? contas()[id].nome : ''); }
+$('sair').onclick = $('sair-menu').onclick = () => { const s = sessao.ler(); sessao.tirar(); mostrarConta(''); menu(false); $('ir-entrar').focus(); if (s) banco('sair', {}, s.token).catch(() => 0); };
+{
+  const s = sessao.ler(); mostrarConta(s?.nome);
+  // confere a sessão com o banco; se não valer mais, volta para Entrar (sem internet, continua como está)
+  if (s) banco('sessao', {}, s.token).then(d => { if (sessao.ler()?.token === s.token) mostrarConta(sessao.por(d, s.fica).nome); }, e => { if (e.status === 401 && sessao.ler()?.token === s.token) { sessao.tirar(); mostrarConta(''); } });
+}
 
 /* ---------- vídeo de entrada: o site começa por ele ---------- */
 const clarao = () => { const c = $('clarao'); c.classList.remove('vai'); void c.offsetWidth; c.classList.add('vai'); return espera(calmo ? 0 : 330); };

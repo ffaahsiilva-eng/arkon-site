@@ -84,9 +84,10 @@ label.campo{display:block;margin-top:8px;font-size:15px;color:var(--suave)}
 #recado{min-height:23px;margin-top:4px;color:#ff9c86;font-size:15px;line-height:1.35}
 #nota{font-size:13.5px;line-height:1.4;color:var(--suave);margin-bottom:8px}
 #enviar{display:block;width:100%;border:22px solid transparent;border-image:url(img/botao.webp) 26 fill/22px;background:none;font-family:var(--serif);font-weight:640;font-size:22px;line-height:20px;color:#ffe9b0;padding:0;transition:filter .15s}
-#enviar:hover{filter:brightness(1.25)}
+#enviar:hover{filter:brightness(1.25)}#enviar:disabled{filter:grayscale(.6);cursor:wait}
+#acesso [hidden]{display:none}#rotulo-senha{font-weight:inherit}#esqueci{display:block;border:0;background:none;padding:8px 0;font-size:16px;color:var(--ouro);text-decoration:underline;text-underline-offset:3px}#recado.bom{color:var(--creme)}
 @media(max-height:560px){#acesso .titulo{display:none}#acesso{width:min(560px,calc(100vw - 24px))}#nota{margin-bottom:4px}.abas{margin-right:40px}}
-@media(max-height:560px) and (min-width:560px){#acesso{width:min(660px,calc(100vw - 24px))}#entrada{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#entrada>*{grid-column:1/-1}#entrada>label[for=senha]{grid-column:1}#entrada>#repete{grid-column:2}#entrada>:has(#lembrar){grid-column:1;order:1}#entrada>#enviar{grid-column:2;order:1;margin-block:6px 0}#entrada>#recado,#entrada>#nota{order:2}label.campo{margin-top:4px}}
+@media(max-height:560px) and (min-width:560px){#acesso{width:min(660px,calc(100vw - 24px))}#entrada{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#entrada>*{grid-column:1/-1}#entrada>#batismo:not([hidden]){grid-column:1}#entrada>#batismo:not([hidden])+label{grid-column:2}#entrada>label[for=senha]{grid-column:1}#entrada>#repete{grid-column:2}#entrada>:has(#lembrar){grid-column:1;order:1}#entrada>#carta:not([hidden]){grid-column:2}#entrada>label:has(+#carta:not([hidden])){grid-column:1}#entrada>#esqueci{order:2}#entrada>#enviar{grid-column:2;order:1;margin-block:6px 0}#entrada>#recado,#entrada>#nota{order:2}label.campo{margin-top:4px}}
 </style>
 <dialog id="acesso" aria-label="Acesso à conta">
   <button class="x" id="fechar" type="button" aria-label="Fechar">&times;</button>
@@ -96,12 +97,15 @@ label.campo{display:block;margin-top:8px;font-size:15px;color:var(--suave)}
       <button type="button" role="tab" id="aba-entrar" aria-selected="true">Entrar</button>
       <button type="button" role="tab" id="aba-criar" aria-selected="false">Criar conta</button>
     </div>
-    <label class="campo" for="nome">Nome do guerreiro<span><input id="nome" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="14" placeholder="De 3 a 14 letras"></span></label>
-    <label class="campo" for="senha">Senha<span><input id="senha" name="password" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="olho" id="olho" aria-label="Mostrar a senha" aria-pressed="false">Mostrar</button></span></label>
+    <label class="campo" for="nome" id="batismo" hidden>Nome do guerreiro<span><input id="nome" name="nickname" autocomplete="nickname" autocapitalize="off" spellcheck="false" maxlength="14" placeholder="De 3 a 14 letras"></span></label>
+    <label class="campo" for="email">E-mail<span><input id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="voce@exemplo.com"></span></label>
+    <label class="campo" for="codigo" id="carta" hidden>Código do e-mail<span><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6 números"></span></label>
+    <label class="campo" for="senha" id="segredo"><b id="rotulo-senha">Senha</b><span><input id="senha" name="password" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="olho" id="olho" aria-label="Mostrar a senha" aria-pressed="false">Mostrar</button></span></label>
     <label class="campo" for="senha2" id="repete" hidden>Repita a senha<span><input id="senha2" type="password" autocomplete="new-password" maxlength="64"></span></label>
-    <label class="marca"><input type="checkbox" id="lembrar" checked>Continuar conectado</label>
+    <label class="marca" id="fica"><input type="checkbox" id="lembrar" checked>Continuar conectado</label>
+    <button type="button" id="esqueci">Esqueci minha senha</button>
     <p id="recado" role="alert"></p>
-    <p id="nota" hidden>A conta fica guardada só neste navegador. Escolha uma senha que você não usa em outro lugar.</p>
+    <p id="nota" hidden>O e-mail serve só para entrar e recuperar a conta. Os outros jogadores veem apenas o nome.</p>
     <button id="enviar" type="submit">Entrar</button>
   </form>
 </dialog>
@@ -341,7 +345,7 @@ footer{background:#050304;padding:26px max(5vw,18px);font-size:15px;color:var(--
 <noscript><style>#cinema{display:none}body.preso{overflow:auto}</style><p style="position:relative;z-index:9;padding:30px">Ative o JavaScript para ver o vídeo e entrar na sua conta.</p></noscript>
 <script src="cena-imagens.js"></script>
 <script src="cena.js?v=3"></script>
-<script src="site.js?v=3"></script>
+<script src="site.js?v=4"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
