@@ -16,6 +16,7 @@
 html{scroll-padding-top:76px;scroll-behavior:smooth;background:var(--noite)}
 body{margin:0;background:var(--noite);color:var(--creme);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 body.preso{overflow:hidden}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 img,video{display:block;max-width:100%;height:auto}
 h1,h2,h3{font-family:var(--serif);font-weight:640;line-height:1.08;margin:0;text-wrap:balance}
 h2{font-size:clamp(32px,4.4vw,52px);color:var(--ouro)}h3{font-size:22px;color:var(--ouro)}
@@ -24,6 +25,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #ffe9a8;outline-offset:3px;border-radius:4px}
 [hidden]{display:none!important}
 .faixa{position:relative;padding:clamp(56px,8vw,112px) max(5vw,18px)}
+@media(max-width:640px){.faixa{padding-block:46px}}
 .meio{max-width:1240px;margin-inline:auto}
 .caixa{border:20px solid transparent;border-image:url(img/caixa.webp) 22 fill/20px}
 .placa{display:block;padding:0;border:0;background:none;transition:transform .16s,filter .16s}
@@ -46,20 +48,22 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 #cinema button:hover,.pino:hover{border-image-source:url(img/botao.webp);color:#fff}
 #cinema #ligar{position:absolute;left:50%;bottom:max(22px,7vh);transform:translateX(-50%);border-image-source:url(img/botao.webp);font-size:clamp(19px,2.2vw,25px);line-height:26px;color:#fff;white-space:nowrap;animation:chama 1s infinite alternate}
 @keyframes chama{to{filter:brightness(1.45) drop-shadow(0 0 18px #ff7a1e)}}
-@media(max-width:620px){#cinema #ligar{bottom:104px}}
+@media(orientation:portrait) and (max-width:900px){#cinema video{object-fit:cover}#cinema #pular{bottom:auto;top:max(14px,env(safe-area-inset-top));right:14px}#cinema #ligar{bottom:max(5vh,calc(env(safe-area-inset-bottom) + 18px))}}
+@media(orientation:portrait) and (min-width:600px) and (max-width:900px){#cinema #ligar{bottom:auto;top:18px}}
+@media(orientation:landscape) and (max-height:520px){#cinema #ligar{bottom:auto;top:12px;font-size:17px;line-height:18px}#cinema #pular{bottom:12px;right:14px}}
 #clarao{position:fixed;inset:0;z-index:30;pointer-events:none;background:radial-gradient(circle at 50% 60%,#fff,#ffe6a6 34%,#ff9a2e 70%,#a3130f);opacity:0}
 #clarao.vai{animation:clarao 1.1s ease-out}
 @keyframes clarao{0%{opacity:0}28%{opacity:1}42%{opacity:1}100%{opacity:0}}
 </style>
 <div id="cinema" role="dialog" aria-modal="true" aria-label="Vídeo de entrada">
-  <video id="filme" src="video/abertura.mp4" playsinline preload="auto"></video>
+  <video id="filme" playsinline preload="auto"></video>
   <button id="ligar" type="button" hidden>Toque para ligar o som</button><button id="pular" type="button">Pular</button>
 </div>
 <div id="clarao" aria-hidden="true"></div>
 
 <!-- ================= ENTRAR / CRIAR CONTA (abre pela barra de cima) ================= -->
 <style>
-#acesso{width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 20px);margin:auto;padding:0;border:0;background:none;color:var(--creme);overflow:visible}
+#acesso{width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 20px);margin:auto;padding:0;border:0;background:none;color:var(--creme);overflow:auto;overscroll-behavior:contain}
 #acesso[open]{animation:chega .28s cubic-bezier(.2,.8,.3,1.1)}
 @keyframes chega{from{opacity:0;transform:translateY(-26px) scale(.96)}}
 #acesso::backdrop{background:radial-gradient(circle at 50% 40%,#3a0a08b0,#050304e6)}
@@ -81,6 +85,8 @@ label.campo{display:block;margin-top:8px;font-size:15px;color:var(--suave)}
 #nota{font-size:13.5px;line-height:1.4;color:var(--suave);margin-bottom:8px}
 #enviar{display:block;width:100%;border:22px solid transparent;border-image:url(img/botao.webp) 26 fill/22px;background:none;font-family:var(--serif);font-weight:640;font-size:22px;line-height:20px;color:#ffe9b0;padding:0;transition:filter .15s}
 #enviar:hover{filter:brightness(1.25)}
+@media(max-height:560px){#acesso .titulo{display:none}#acesso{width:min(560px,calc(100vw - 24px))}#nota{margin-bottom:4px}.abas{margin-right:40px}}
+@media(max-height:560px) and (min-width:560px){#acesso{width:min(660px,calc(100vw - 24px))}#entrada{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#entrada>*{grid-column:1/-1}#entrada>label[for=senha]{grid-column:1}#entrada>#repete{grid-column:2}#entrada>:has(#lembrar){grid-column:1;order:1}#entrada>#enviar{grid-column:2;order:1;margin-block:6px 0}#entrada>#recado,#entrada>#nota{order:2}label.campo{margin-top:4px}}
 </style>
 <dialog id="acesso" aria-label="Acesso à conta">
   <button class="x" id="fechar" type="button" aria-label="Fechar">&times;</button>
@@ -126,10 +132,28 @@ label.campo{display:block;margin-top:8px;font-size:15px;color:var(--suave)}
 #topo .conta #ir-criar{border:14px solid transparent;border-image:url(img/botao.webp) 26 fill/14px;color:#ffe9b0;font-family:var(--serif);line-height:18px;min-height:0;padding:0 4px;margin:0 8px}
 #topo .conta #ir-criar:hover{filter:brightness(1.3)}
 #topo .conta #ir-criar+*{border-left:0}
-#topo svg{width:22px;height:22px;display:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#som[aria-pressed=false] .onda{display:none}#som[aria-pressed=true] .mudo{display:none}
-@media(max-width:940px){#topo{height:auto;margin-bottom:-104px;flex-wrap:wrap;padding-top:6px}#topo nav{order:3;flex-basis:100%;margin:0 -8px}#topo .conta{margin-left:auto}html{scroll-padding-top:116px}}
-@media(max-width:520px){#topo{gap:0 8px;padding-inline:12px}#topo>a img{height:23px}#topo .conta{font-size:16px}#topo svg{display:block}#som span{display:none}#topo .conta>*{padding:0 8px}#topo .conta #ir-criar{margin:0 2px;padding:0}}
+#menu,#topo .so-menu{display:none}
+@media(max-width:940px){
+#topo{height:58px;margin-bottom:-58px;padding:0 6px 0 14px;gap:0;background:linear-gradient(#030202 70%,#030202ea)}
+html{scroll-padding-top:62px}
+#topo>a img{height:clamp(22px,6.4vw,30px)}
+#topo .conta{margin-left:auto;font-size:16px}
+#topo .conta>*{padding:0 9px}#topo .conta>*+*{border-left:0}
+#topo .conta #som,#topo .conta #sair{display:none}
+#topo .conta #ir-criar{margin:0 3px;padding:0 1px;white-space:nowrap}
+#topo .conta b{max-width:38vw;font-size:17px}
+#menu{display:grid;place-items:center;width:48px;height:48px;flex:none;border:0;background:none;color:var(--ouro)}
+#menu i,#menu i::before,#menu i::after{display:block;width:24px;height:2.5px;border-radius:2px;background:currentColor;transition:.22s}
+#menu i{position:relative}#menu i::before,#menu i::after{content:"";position:absolute;left:0}#menu i::before{top:-8px}#menu i::after{top:8px}
+#menu[aria-expanded=true] i{background:none}#menu[aria-expanded=true] i::before{top:0;transform:rotate(45deg)}#menu[aria-expanded=true] i::after{top:0;transform:rotate(-45deg)}
+#topo nav{position:absolute;top:58px;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0;padding:14px 14px 18px;max-height:calc(100vh - 58px);max-height:calc(100dvh - 58px);overflow:auto;background:#080404f7;border-bottom:1px solid #b9792a;box-shadow:0 30px 60px #000;visibility:hidden;opacity:0;transform:translateY(-12px);transition:.2s}
+#topo nav.aberto{visibility:visible;opacity:1;transform:none}
+#topo nav a,#topo .so-menu{display:flex;align-items:center;min-height:52px;padding:0 12px;font:640 20px var(--serif);color:var(--creme);border:0;border-bottom:1px solid #8a6a2c44;background:none;text-align:left}
+#topo .so-menu{font:17px "Source Sans 3",sans-serif;color:var(--suave)}
+#topo .so-menu[hidden]{display:none}
+}
+@media(max-width:350px){#topo{padding:0 2px 0 6px}#topo>a img{height:18px}#topo .conta{font-size:14.5px}#topo .conta>*{padding:0 5px}#menu{width:42px}}
+@media(max-width:940px) and (max-height:520px){#topo{height:48px;margin-bottom:-48px}html{scroll-padding-top:52px}#topo nav{top:48px;max-height:calc(100dvh - 48px)}#menu{height:44px}#topo nav{grid-template-columns:repeat(4,1fr)}}
 #inicio{position:relative;min-height:max(100vh,560px);min-height:max(100svh,560px);display:grid;justify-items:center;align-content:start;text-align:center;padding:max(21svh,96px) 16px 24px}
 #inicio::after{content:"";position:absolute;inset:auto 0 0;height:15%;background:linear-gradient(transparent,var(--noite));pointer-events:none}
 #inicio>*{position:relative;z-index:1}
@@ -140,16 +164,18 @@ label.campo{display:block;margin-top:8px;font-size:15px;color:var(--suave)}
 #inicio .claro{margin-top:2.2svh;font-family:var(--serif);font-size:clamp(17px,min(1.2vw,2.7svh),23px);text-decoration:none;padding:8px 4px 7px;background:linear-gradient(90deg,#b9792a,#ffdf95,#b9792a) bottom/100% 1.5px no-repeat}
 @media(max-aspect-ratio:1/1){#inicio{padding-top:43svh}#inicio .logo,#inicio .fio{width:min(88vw,520px)}#inicio .placa{width:min(300px,74vw)}#inicio p{padding-inline:12px;background:radial-gradient(closest-side,#050304d0,#05030400)}}
 @media(min-aspect-ratio:1/1) and (max-width:1100px){#inicio .logo,#inicio .fio{width:min(52vw,81svh)}#inicio .placa{width:min(34vw,54svh)}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){#inicio{min-height:100svh;padding-top:66px;padding-bottom:10px}#inicio .logo,#inicio .fio{width:min(44vw,88svh)}#inicio p{font-size:16px;padding-block:3px}#inicio .placa{width:min(30vw,62svh);margin-top:4px}#inicio .claro{margin-top:4px;font-size:16px;padding-block:4px;min-height:40px}}
 </style>
 <header id="topo">
   <a href="#inicio" aria-label="Voltar ao início"><img src="img/titulo.webp" width="368" height="68" alt="ARKON"></a>
-  <nav aria-label="Seções"><a href="#guerreiro">Guerreiro</a><a href="#video">Vídeo</a><a href="#combate">Combate</a><a href="#vila">Vila</a><a href="#base">Base</a><a href="#baixar">Baixar</a></nav>
+  <nav id="secoes" aria-label="Seções"><a href="#guerreiro">Guerreiro</a><a href="#video">Vídeo</a><a href="#combate">Combate</a><a href="#vila">Vila</a><a href="#base">Base</a><a href="#baixar">Baixar</a><button class="so-menu" id="som-menu" type="button">Som ligado</button><button class="so-menu" id="sair-menu" type="button" hidden>Sair da conta</button></nav>
   <div class="conta">
     <button id="ir-entrar" type="button">Entrar</button><button id="ir-criar" type="button">Criar conta</button>
     <b id="quem" hidden></b>
-    <button id="som" type="button" aria-pressed="true" aria-label="Som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="onda" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="mudo" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>Som ligado</span></button>
+    <button id="som" type="button" aria-pressed="true" aria-label="Som"><span>Som ligado</span></button>
     <button id="sair" type="button" hidden>Sair</button>
   </div>
+  <button id="menu" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="secoes"><i></i></button>
   <span class="fio" aria-hidden="true"></span>
 </header>
 
@@ -179,8 +205,9 @@ label.campo{display:block;margin-top:8px;font-size:15px;color:var(--suave)}
 .pecas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.25;text-align:center;color:var(--suave)}
 .pecas li{transition:opacity .3s,filter .3s}.pecas li.fora{opacity:.36;filter:grayscale(1)}
 .pecas img{width:min(72px,100%);margin:0 auto 4px;filter:drop-shadow(0 4px 5px #000)}.pecas b{display:block;color:var(--creme);font-weight:600}
-@media(max-width:480px){.trajes button{flex-direction:column;align-items:flex-start;gap:0;margin:0}}
-@media(max-width:860px){#guerreiro .meio{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:520px) and (min-width:600px){#guerreiro .meio,#baixar .meio{align-items:start}#palco{position:sticky;top:62px;max-width:76svh;margin-inline:auto}}
+@media(max-width:480px),(min-width:641px) and (max-width:1000px){.trajes button{flex-direction:column;align-items:flex-start;gap:0;margin:0}}
+@media(max-width:640px){#guerreiro .meio{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="guerreiro" class="faixa"><div class="meio">
   <div id="palco" tabindex="0" role="img" aria-label="Guerreiro em 360 graus. Use as setas esquerda e direita para girar.">
@@ -200,6 +227,7 @@ label.campo{display:block;margin-top:8px;font-size:15px;color:var(--suave)}
 #video video{width:100%;aspect-ratio:16/9;background:#000;border:3px solid #a47a2e;box-shadow:0 0 0 5px #1a0c06,0 0 0 6px #6b4a1a,0 0 90px #c23a1055}
 #cenas{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
 #cenas button{border:0;border-bottom:2px solid #6b5526;background:none;min-height:44px;padding:6px 14px;color:var(--suave)}
+@media(max-width:640px){#cenas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(5vw,18px));padding-inline:max(5vw,18px)}#cenas button{flex:none}}
 #cenas button:hover,#cenas [aria-current=true]{color:var(--ouro);border-color:var(--ouro)}
 </style>
 <section id="video" class="faixa"><div class="meio">
@@ -228,7 +256,7 @@ p kbd{padding:0 8px;min-width:0;border-bottom-width:2px}
 @media(max-width:800px){#combate .texto,#combate .luta{grid-template-columns:minmax(0,1fr)}#feras{grid-template-columns:1fr 1.2fr 1fr;margin-inline:-12px}#feras button{font-size:14px}}
 </style>
 <section id="combate" class="faixa"><div class="meio">
-  <div class="texto"><h2>Golens, goblins e javalis</h2><p>Fora dos eventos, as criaturas não começam a briga: elas revidam depois do primeiro golpe. Clique em cada uma para ver o ataque.</p></div>
+  <div class="texto"><h2>Golens, goblins e javalis</h2><p>Fora dos eventos, as criaturas não começam a briga: elas revidam depois do primeiro golpe. <span id="gesto">Clique</span> em cada uma para ver o ataque.</p></div>
   <div id="feras"></div>
   <div class="luta">
     <video class="clipe" src="video/golens.mp4" poster="video/golens.jpg" muted loop playsinline preload="none" aria-label="Guerreiro lutando à noite contra golens do musgo"></video>
@@ -252,7 +280,9 @@ p kbd{padding:0 8px;min-width:0;border-bottom-width:2px}
 #gente b{font-weight:600}
 #ruas{display:flex;align-items:end;justify-content:center;gap:0;margin:40px calc(-1*max(5vw,18px)) 0;height:clamp(150px,24vw,340px);background:linear-gradient(transparent 62%,#8f6a35 62%,#6f5128)}
 #ruas img{height:auto;width:auto;max-width:none;max-height:100%;margin:0 -1.2% 1.2%;filter:drop-shadow(6px 8px 5px #2a160880)}
-@media(max-width:860px){#vila .texto,#praca{grid-template-columns:minmax(0,1fr)}#fala{flex-direction:row}#fala img{width:38%;aspect-ratio:auto}#fala div{flex:1;min-height:176px}#gente{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
+@media(max-width:860px){#vila .texto,#praca{grid-template-columns:minmax(0,1fr)}#fala{flex-direction:row}#fala img{width:38%;aspect-ratio:auto}#fala div{flex:1;min-height:176px}}
+@media(max-width:860px){#gente{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:clamp(88px,25vw,120px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#8e1015 #0000;margin-inline:calc(-1*max(5vw,18px));padding:4px max(5vw,18px) 14px;scroll-padding-inline:max(5vw,18px)}#gente button{scroll-snap-align:start}}
+@media(max-width:860px) and (min-width:560px){#fala img{width:190px;aspect-ratio:1}}
 </style>
 <section id="vila" class="faixa"><div class="meio">
   <div class="texto"><h2>Dezoito moradores, cada um com um ofício</h2><p>Eles têm nome, casa, horário de trabalho e o que dizer. Dão missões, compram o que você coleta e vendem ferramentas. A moeda é a BETA COIN.</p></div>
@@ -269,7 +299,8 @@ p kbd{padding:0 8px;min-width:0;border-bottom-width:2px}
 #materiais img{width:64px;margin:0 auto 4px}
 #terrenos{list-style:none;margin:0;padding:0}#terrenos li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #6b7a3a80}
 #terrenos b{color:var(--ouro);font-weight:600;white-space:nowrap}
-@media(max-width:800px){#base .meio,#base .cheio{grid-template-columns:minmax(0,1fr)}#materiais{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){#base .meio,#base .cheio{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#materiais{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;font-size:14px}#materiais img{width:52px}}
 </style>
 <section id="base" class="faixa"><div class="meio">
   <div class="cheio"><h2>Uma casa sua, peça por peça</h2><p>Compre um terreno na floresta, corte madeira, quebre pedra e monte a base com 33 peças: fundação, paredes, telhado, forja, horta e móveis.</p></div>
@@ -287,8 +318,9 @@ p kbd{padding:0 8px;min-width:0;border-bottom-width:2px}
 #baixar .fino{font-size:15.5px;color:var(--suave)}
 #teclas{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 24px;border-top:1px solid #8a6a2c80;padding-top:26px}
 #teclas div{display:flex;align-items:center;gap:12px}#teclas h3{grid-column:1/-1}
-footer{background:#050304;padding:26px max(5vw,18px);font-size:15px;color:var(--suave)}footer .meio{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}footer img{height:24px;width:auto}
-@media(max-width:860px){#baixar .meio{grid-template-columns:minmax(0,1fr)}#teclas{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px 12px}}
+footer{background:#050304;padding:26px max(5vw,18px);font-size:15px;color:var(--suave)}footer .meio{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}footer img{height:24px;width:auto}footer a{display:inline-flex;align-items:center;min-height:44px}
+#celular{border:20px solid transparent;border-image:url(img/caixa.webp) 22 fill/20px;margin:18px 0 6px}#celular p{margin-bottom:12px}#celular .pino{border-image-source:url(img/botao.webp);color:#fff}
+@media(max-width:640px){#baixar .meio{grid-template-columns:minmax(0,1fr)}#teclas{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px 12px}}
 </style>
 <section id="baixar" class="faixa"><div class="meio">
   <img src="img/launcher.webp" width="1500" height="1000" loading="lazy" alt="Launcher do ARKON, com a armadura do Leão, novidades e o botão Jogar">
@@ -296,6 +328,7 @@ footer{background:#050304;padding:26px max(5vw,18px);font-size:15px;color:var(--
     <h2>Baixe e entre no jogo</h2>
     <a class="placa" id="jogar3" href="https://github.com/ffaahsiilva-eng/arkon-jogo/releases/latest/download/ARKON_Instalador.exe" rel="noopener"><img src="img/jogar.webp" width="460" height="140" alt="Jogar: baixar o instalador do ARKON"></a>
     <p class="fino">Instalador para Windows, 34 MB. O launcher baixa o jogo (cerca de 300 MB) e as próximas atualizações sozinho.</p>
+    <div id="celular" hidden><p>O ARKON roda no computador com Windows. Mande o link para você mesmo e abra lá para instalar.</p><button class="pino" id="mandar" type="button">Enviar o link do site</button></div>
     <h3 style="margin-top:22px">Novidades da versão 0.0.6</h3>
     <ul><li>O personagem caminha até a frente quando você o escolhe no lobby</li><li>Cores mais vivas no personagem do lobby</li><li>Novo nome e ícone do ARKON na janela, com a versão</li></ul>
     <p class="fino">Se aparecer “O Windows protegeu o computador”, clique em Mais informações e depois em Executar assim mesmo: o programa ainda não tem assinatura paga.</p>
@@ -307,8 +340,8 @@ footer{background:#050304;padding:26px max(5vw,18px);font-size:15px;color:var(--
 
 <noscript><style>#cinema{display:none}body.preso{overflow:auto}</style><p style="position:relative;z-index:9;padding:30px">Ative o JavaScript para ver o vídeo e entrar na sua conta.</p></noscript>
 <script src="cena-imagens.js"></script>
-<script src="cena.js"></script>
-<script src="site.js"></script>
+<script src="cena.js?v=3"></script>
+<script src="site.js?v=3"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

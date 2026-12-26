@@ -2,6 +2,7 @@
 {
 const $ = id => document.getElementById(id);
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const toque = matchMedia('(pointer:coarse)').matches;   // celular ou tablet
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- dados do jogo (os mesmos números dos arquivos do ARKON) ---------- */
@@ -44,9 +45,16 @@ const guarda = {
 let comSom = guarda.ler('som') !== false;
 const VOL = { fogo: .7, faisca: .35, magia: .5 }, audios = {};
 function tocar(n) { if (!comSom) return; const a = audios[n] ||= new Audio(`audio/${n}.mp3`); a.volume = VOL[n]; a.currentTime = 0; a.play().catch(() => 0); }
-function mostrarSom() { $('som').lastChild.textContent = comSom ? 'Som ligado' : 'Som desligado'; $('som').setAttribute('aria-pressed', comSom); }
-$('som').onclick = () => { comSom = !comSom; guarda.por('som', comSom); mostrarSom(); tocar('faisca'); };
+function mostrarSom() { $('som').lastChild.textContent = $('som-menu').textContent = comSom ? 'Som ligado' : 'Som desligado'; $('som').setAttribute('aria-pressed', comSom); }
+$('som').onclick = $('som-menu').onclick = () => { comSom = !comSom; guarda.por('som', comSom); mostrarSom(); tocar('faisca'); };
 mostrarSom();
+
+/* ---------- menu do celular ---------- */
+function menu(abre) { $('secoes').classList.toggle('aberto', abre); $('menu').setAttribute('aria-expanded', abre); $('menu').setAttribute('aria-label', abre ? 'Fechar o menu' : 'Abrir o menu'); }
+$('menu').onclick = () => menu($('menu').getAttribute('aria-expanded') !== 'true');
+$('secoes').addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
+addEventListener('pointerdown', e => { if (!e.target.closest('#topo')) menu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
 
 /* ---------- contas: ficam só neste navegador; a senha nunca é guardada, só o resultado do PBKDF2 ---------- */
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -62,7 +70,7 @@ function modo(c) {
   criando = c; $('aba-criar').setAttribute('aria-selected', c); $('aba-entrar').setAttribute('aria-selected', !c);
   $('repete').hidden = $('nota').hidden = !c; $('enviar').textContent = c ? 'Criar conta' : 'Entrar'; $('senha').autocomplete = c ? 'new-password' : 'current-password'; $('recado').textContent = '';
 }
-$('aba-criar').onclick = () => { modo(true); $('nome').focus(); }; $('aba-entrar').onclick = () => { modo(false); $('nome').focus(); };
+$('aba-criar').onclick = () => { modo(true); if (!toque) $('nome').focus(); }; $('aba-entrar').onclick = () => { modo(false); if (!toque) $('nome').focus(); };
 $('olho').onclick = () => {
   const ver = $('senha').type === 'password'; $('senha').type = $('senha2').type = ver ? 'text' : 'password';
   $('olho').textContent = ver ? 'Ocultar' : 'Mostrar'; $('olho').setAttribute('aria-pressed', ver); $('olho').setAttribute('aria-label', ver ? 'Ocultar a senha' : 'Mostrar a senha');
@@ -83,13 +91,13 @@ async function autenticar() {
   if (await misturar(senha, todas[id].sal) !== todas[id].hash) { $('senha').value = ''; return recusar('Senha errada. Tente de novo.', $('senha')); }
   return todas[id].nome;
 }
-const abrirAcesso = c => { modo(c); $('acesso').showModal(); $('nome').focus(); };
+const abrirAcesso = c => { modo(c); menu(false); $('acesso').showModal(); if (toque) document.activeElement?.blur(); else $('nome').focus(); };
 $('ir-entrar').onclick = () => abrirAcesso(false); $('ir-criar').onclick = () => abrirAcesso(true);
 $('fechar').onclick = () => $('acesso').close();
 $('acesso').onclick = e => { if (e.target === $('acesso')) $('acesso').close(); };
 $('acesso').onclose = () => { $('senha').value = $('senha2').value = ''; };
 function mostrarConta(nome) {
-  $('ir-entrar').hidden = $('ir-criar').hidden = !!nome; $('quem').hidden = $('sair').hidden = !nome; $('quem').textContent = nome || '';
+  $('ir-entrar').hidden = $('ir-criar').hidden = !!nome; $('quem').hidden = $('sair').hidden = $('sair-menu').hidden = !nome; $('quem').textContent = nome || '';
 }
 let ocupado = false;
 $('entrada').onsubmit = async e => {
@@ -103,18 +111,21 @@ $('entrada').onsubmit = async e => {
   }
   ocupado = false;
 };
-$('sair').onclick = () => { guarda.tirar('sessao'); mostrarConta(''); $('ir-entrar').focus(); };
+$('sair').onclick = $('sair-menu').onclick = () => { guarda.tirar('sessao'); mostrarConta(''); menu(false); $('ir-entrar').focus(); };
 { const id = guarda.ler('sessao'); mostrarConta(id && Object.hasOwn(contas(), id) ? contas()[id].nome : ''); }
 
 /* ---------- vídeo de entrada: o site começa por ele ---------- */
 const clarao = () => { const c = $('clarao'); c.classList.remove('vai'); void c.offsetWidth; c.classList.add('vai'); return espera(calmo ? 0 : 330); };
 let fimFilme = null;
+// em pé, o celular recebe a versão vertical do vídeo
+const versao = () => matchMedia('(orientation:portrait) and (max-width:900px)').matches ? 'video/abertura-em-pe.mp4' : 'video/abertura.mp4';
 function passarFilme() {
-  const c = $('cinema'), v = $('filme'), volta = document.activeElement; c.hidden = false; document.body.classList.add('preso'); $('trailer').pause();
+  const c = $('cinema'), v = $('filme'), volta = document.activeElement; c.hidden = false; document.body.classList.add('preso'); $('trailer').pause(); menu(false);
+  if (v.getAttribute('src') !== versao()) v.src = versao();
   v.currentTime = 0; v.muted = !comSom; $('ligar').hidden = true;
   // os navegadores só deixam sair som depois de um toque na página: sem ele, o vídeo começa mudo e mostra o botão
   v.play().catch(() => { v.muted = true; $('ligar').hidden = !comSom; return v.play(); }).catch(() => { $('ligar').hidden = false; });
-  $('pular').focus({ preventScroll: true });
+  if (!toque) $('pular').focus({ preventScroll: true });
   return new Promise(ok => {
     let feito = false;
     fimFilme = async () => {
@@ -130,6 +141,11 @@ function chegar() {   // a logo bate no lugar
   const l = $('logo-inicio'); l.classList.remove('bate'); void l.offsetWidth; l.classList.add('bate');
   setTimeout(() => { cena?.tremer(1); cena?.faiscar(l, 90, 2.4); }, calmo ? 0 : 700);
 }
+// virou o celular durante o vídeo: troca de versão no mesmo ponto
+matchMedia('(orientation:portrait)').addEventListener('change', () => {
+  const v = $('filme'); if ($('cinema').hidden || v.getAttribute('src') === versao()) return;
+  const t = v.currentTime; v.src = versao(); v.addEventListener('loadedmetadata', () => { v.currentTime = t; v.play().catch(() => { v.muted = true; $('ligar').hidden = !comSom; v.play().catch(() => 0); }); }, { once: true });
+});
 function ligarSom() {   // recomeça com som se ainda estiver no começo
   const v = $('filme'); if ($('ligar').hidden) return false;
   v.muted = false; if (v.currentTime < 12) v.currentTime = 0; $('ligar').hidden = true; v.play().catch(() => { v.muted = true; $('ligar').hidden = false; }); return true;
@@ -144,6 +160,7 @@ for (const b of [$('jogar2'), $('jogar3')]) {
 }
 
 /* ---------- guerreiro em 360 graus ---------- */
+let olheiro = null;
 const folhas = {}, giro = $('giro'), gx = giro.getContext('2d');
 let traje = 'capa', vista = 0, giraSo = !calmo, pegou = null, velo = 0;
 $('trajes').innerHTML = TRAJES.map(([id, n, a, d]) => `<button type="button" data-t="${id}">${n}<small>Ataque ${a} &nbsp; Defesa ${d}</small></button>`).join('');
@@ -151,10 +168,10 @@ $('pecas').innerHTML = ITENS.map(([id, n, v]) => `<li><img src="img/itens/${id}.
 function vestir(t) {
   traje = t; const nivel = TRAJES.findIndex(x => x[0] === t);
   for (const b of $('trajes').children) b.setAttribute('aria-pressed', b.dataset.t === t);
-  [...$('pecas').children].forEach((li, i) => li.classList.toggle('fora', ITENS[i][3] > nivel)); desenharGiro();
+  [...$('pecas').children].forEach((li, i) => li.classList.toggle('fora', ITENS[i][3] > nivel)); if (olheiro) carregarGiro(t); desenharGiro();
 }
 $('trajes').onclick = e => { const b = e.target.closest('button'); if (b) { vestir(b.dataset.t); tocar('magia'); } };
-function carregarGiro() { if (folhas.capa) return; for (const [t] of TRAJES) { const i = folhas[t] = new Image(); i.onload = desenharGiro; i.src = `img/giro/${t}.webp`; } }
+function carregarGiro(t) { if (folhas[t]) return; const i = folhas[t] = new Image(); i.onload = desenharGiro; i.src = `img/giro/${t}.webp`; }   // cada traje só é baixado quando aparece
 function desenharGiro() {
   const f = folhas[traje]; if (!f?.complete || !f.naturalWidth) return;
   const i = ((Math.round(vista) % 36) + 36) % 36; gx.clearRect(0, 0, 472, 467); gx.drawImage(f, i % 6 * 472, Math.floor(i / 6) * 467, 472, 467, 0, 0, 472, 467);
@@ -196,14 +213,15 @@ $('cenas').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('trailer').ontimeupdate = () => { const t = $('trailer').currentTime; let k = 0; CENAS.forEach((c, i) => { if (t >= c[1]) k = i; }); [...$('cenas').children].forEach((b, i) => b.setAttribute('aria-current', i === k && t > 0)); };
 
 /* ---------- só anima o que está na tela ---------- */
-const naTela = new Set(); let olheiro = null, rodando = false, ult = 0;
+const naTela = new Set(); let rodando = false, ult = 0;
 function vigiar() {
   if (olheiro) return;
   olheiro = new IntersectionObserver(es => es.forEach(e => {
     e.isIntersecting ? naTela.add(e.target) : naTela.delete(e.target);
     if (e.target.tagName === 'VIDEO') { if (e.isIntersecting && !calmo) e.target.play().catch(() => 0); else e.target.pause(); }
+    else if (e.target === palco) { if (e.isIntersecting) carregarGiro(traje); }
     else if (e.target.id === 'inicio' || e.target.id === 'baixar') cena?.mostrar(naTela.has($('inicio')) || naTela.has($('baixar')));
-  }), { rootMargin: '60px' });
+  }), { rootMargin: '200px 0px' });
   for (const v of document.querySelectorAll('.clipe')) { if (calmo) v.controls = true; olheiro.observe(v); }
   for (const el of [$('inicio'), $('baixar'), palco, $('feras')]) olheiro.observe(el);
   if (!rodando && !calmo) { rodando = true; requestAnimationFrame(laco); }
@@ -214,7 +232,17 @@ function laco(agora) {
   if (naTela.has($('feras'))) for (const f of FERAS) { f.t += dt; if (f.ataque >= 0 && (f.ataque += dt) * 9 > f.linhas[2]) f.ataque = -1; pintarFera(f); }
 }
 
+/* ---------- no celular: mandar o link para o computador ---------- */
+if (toque && !/Windows/.test(navigator.userAgent)) {
+  $('celular').hidden = false; const link = location.protocol.startsWith('http') ? location.href.split('#')[0] : $('jogar3').href;
+  $('mandar').onclick = async () => {
+    try { if (navigator.share) { await navigator.share({ title: 'ARKON', url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(link); $('mandar').textContent = 'Link copiado'; } catch { $('mandar').textContent = link; }
+  };
+}
+
+if (toque) $('gesto').textContent = 'Toque';
 /* ---------- começo ---------- */
-carregarGiro(); vigiar();
+vigiar();
 if (calmo) { $('cinema').hidden = true; document.body.classList.remove('preso'); } else passarFilme();
 }

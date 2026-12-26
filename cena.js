@@ -109,7 +109,7 @@ function criarCena(tela) {
   const fogos = new Map(), fag = [], brasas = [], folhas = [];
   const sorte = (a, b) => a + Math.random() * (b - a);
   function medir() {
-    dpr = Math.min(devicePixelRatio || 1, 1.75);
+    dpr = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.5 : 1.75);   // no celular, um pouco menos de pontos para nao esquentar
     W = tela.clientWidth || innerWidth; H = tela.clientHeight || innerHeight;
     tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr);
   }
