@@ -6,17 +6,18 @@ const toque = matchMedia('(pointer:coarse)').matches;   // celular ou tablet
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- dados do jogo (os mesmos números dos arquivos do ARKON) ---------- */
-const ITENS = [
-  ['espada', 'Espada de Ferro', '+8 ataque', 0], ['escudo', 'Escudo de Bronze', '+5 defesa', 0], ['elmo_leao', 'Elmo', '+4 defesa', 1], ['peito_leao', 'Peitoral', '+9 defesa', 1],
-  ['luvas_leao', 'Manoplas', '+3 defesa', 1], ['calca_leao', 'Calças', '+5 defesa', 1], ['botas_leao', 'Botas', '+3 defesa', 1], ['capa_leao', 'Capa Real', '+4 def. +2 atq.', 2]];
-const TRAJES = [['viajante', 'Roupa de viagem', 8, 5], ['leao', 'Armadura do Leão', 8, 29], ['capa', 'Armadura e Capa Real', 10, 33]];
-const CENAS = [['Noite', 0], ['Golens', 7.2], ['Combate', 12], ['Vila', 21.6], ['Coleta', 24], ['Construção', 26.4], ['Armadura', 31.2], ['Logo', 39.6]];
-const FERAS = [
-  { id: 'goblin', nome: 'Goblin arqueiro', dado: '60 de vida, flecha de longe', w: 192, h: 192, linhas: [6, 8, 8], corte: [22, 22, 148, 142] },
-  { id: 'golem', nome: 'Golem do musgo', dado: '80 de vida; o Ancião tem 160', w: 192, h: 192, linhas: [4, 8, 8], corte: [16, 0, 164, 182] },
-  { id: 'javali', nome: 'Javali bravo', dado: '100 de vida, 14 de dano', w: 224, h: 192, linhas: [6, 8, 6], corte: [28, 24, 168, 134] }];
-const PODERES = [['forte', 'Golpe forte', 'Dano 2,2 vezes maior e empurra o alvo', 'Q'], ['bola_fogo', 'Bola de fogo', '34 de dano mágico', '1'], ['cura', 'Cura', 'Recupera 40 de vida', '2'],
-  ['giro', 'Giro de aço', 'Acerta todos em volta, no nível 2', '3'], ['nevasca', 'Nova de gelo', 'Dano em área e lentidão, no nível 3', '4'], ['esquiva', 'Esquiva', 'Um instante sem receber dano', 'Espaço']];
+const CLASSES = {
+  guerreiro: { nome: 'Guerreiro', sobre: 'Luta de perto, com espada e escudo. Aguenta golpes, abre espaço no meio dos inimigos e solta fogo e gelo.', roupas: [['viajante', 'Roupa de viagem'], ['leao', 'Leão'], ['draco', 'Dragão Ancestral'], ['eclipse', 'Eclipse']],
+    magias: [['bola_fogo', 'Bola de fogo', 'Nível 1'], ['giro', 'Giro de aço', 'Nível 4, acerta em volta'], ['nevasca', 'Nova de gelo', 'Nível 10, deixa lento'], ['laminas', 'Lâminas Giratórias', 'Nível 18'], ['cura', 'Cura', 'Nível 1, recupera vida'], ['inferno', 'Estrela Infernal', 'Nível 50']] },
+  mago: { nome: 'Mago', sobre: 'Domina a magia de longe com o cajado: orbes, raios, gelo e fogo. Cura a si mesmo e se protege com barreiras.', roupas: [['mago', 'Manto arcano']],
+    magias: [['orbe', 'Orbe Arcano', 'Nível 1'], ['raio', 'Corrente de Raios', 'Nível 5, pula entre inimigos'], ['prisao', 'Prisão de Gelo', 'Nível 12, prende o grupo'], ['barreira', 'Barreira Arcana', 'Nível 15'], ['meteoro', 'Meteoro', 'Nível 30, 105 de dano'], ['inferno', 'Estrela Infernal', 'Nível 50']] },
+  elfo: { nome: 'Elfo', sobre: 'Cura a si e aos companheiros com a força da floresta. Protege, renova e levanta quem caiu em batalha.', roupas: [['elfo', 'Filho do bosque']],
+    magias: [['toque_vida', 'Toque da Vida', 'Nível 1, cura o mais perto'], ['bencao', 'Bênção do Bosque', 'Nível 4, cura no círculo'], ['espinhos', 'Raízes Espinhosas', 'Nível 12, prende e fere'], ['casca', 'Casca de Carvalho', 'Nível 15, protege todos'], ['arvore', 'Árvore da Vida', 'Nível 25'], ['sopro', 'Sopro da Vida', 'Nível 45, levanta os caídos']] } };
+const PECAS = [['elmo_draco', 'p_capacete', 'Brado do Elmo', 'Fere em volta, empurra e deixa os monstros lentos.'], ['peito_eclipse', 'p_peitoral', 'Couraça Viva', 'Placas de luz apanham no lugar da vida.'], ['luvas_eclipse', 'p_luvas', 'Punho Sísmico', 'Levanta uma fileira de rochas à frente.'], ['calca_draco', 'p_calcas', 'Pisão Trovejante', 'Abre raios pelo chão em volta.'], ['botas_eclipse', 'p_botas', 'Passo do Vento', 'Avança cortando quem estiver no caminho.'],
+  ['espada_draco', 'p_arma', 'Chuva de Espadas', 'Espadas caem do céu onde você mira.'], ['escudo_aco', 'p_escudo', 'Escudo Voador', 'O escudo voa, bate em todos e volta.'], ['capa_urso', 'p_capa', 'Manto das Sombras', 'Um redemoinho puxa os monstros.'], ['asas_demonio', 'p_asa', 'Rajada de Penas', 'Três leques de penas em chamas.'], ['anel', 'p_anel', 'Anéis Solares', 'Seis sóis giram em volta de você.']];
+const CHEFES = [['chefe_floresta', 'Ancião da Floresta', 'Clareira Ancestral', 1500], ['rei_inverno', 'Rei do Inverno', 'Vale Gelado', 1400], ['farao', 'Faraó de Osso', 'Deserto de Âmbar', 2300], ['colosso_mar', 'Colosso das Marés', 'Cidade Submersa', 5200], ['senhor_cinzas', 'Senhor das Cinzas', 'Fortaleza de Cinzas', 5000], ['arauto', 'Arauto do Céu', 'Ruínas Celestes', 7500]];
+const MAPAS = [['gelo', 'Vale Gelado', 'nível 5', 'Passo da Geada'], ['deserto', 'Deserto de Âmbar', 'nível 12', 'Oásis dos Reis'], ['mar', 'Cidade Submersa', 'nível 22', 'Enseada Funda'], ['cinzas', 'Fortaleza de Cinzas', 'nível 35', 'Garganta de Brasa'], ['celeste', 'Ruínas Celestes', 'nível 50', 'Trono das Nuvens'], ['campos', 'Campos do Norte', 'nível 1', 'Campina Real'], ['ermas', 'Terras Ermas', 'nível 5', 'Marco dos Ossos'], ['vila', 'Vila de Arkon', 'nível 1', 'Colina do Estandarte'], ['ringue', 'Ringue de Batalha', 'PVP', '']];
+const CENAS = [['Noite', 0], ['Chefes', 7.2], ['Batalha', 12], ['Reinos', 21.6], ['Construção', 26.4], ['Heróis', 31.2], ['Logo', 39.6]];
 const GENTE = [['bran', 'Mestre Bran', 'Instrutor', 'Bem-vindo a ARKON! Aqui você é o que você faz.'], ['durgan', 'Durgan', 'Ferreiro', 'Ferro e carvão viram barra. Barra vira espada.'], ['selene', 'Aldric', 'Alquimista', 'As ervas curam, se você souber misturar.'],
   ['mirela', 'Mirela', 'Comerciante', 'Ferramenta boa poupa tempo.'], ['rosa', 'Rosa', 'Taverneira', 'Senta um pouco! O ensopado está quente.'], ['caio', 'Caio', 'Caçador', 'Javali não perdoa quem hesita.'],
   ['helena', 'Helena', 'Estábulo', 'Cavalo bem alimentado corre o mundo inteiro.'], ['vargo', 'Vargo', 'Viajante', 'Tenho um negócio discreto... interessado?'], ['otto', 'Otto', 'Equipamentos', 'Escudo e anel de qualidade, é aqui.'],
@@ -24,12 +25,9 @@ const GENTE = [['bran', 'Mestre Bran', 'Instrutor', 'Bem-vindo a ARKON! Aqui voc
   ['tiao', 'Tião', 'Agricultor', 'Terra boa dá colheita o ano todo.'], ['nilo', 'Nilo', 'Pescador', 'Onde a água faz rodinha, tem peixe.'], ['lia', 'Lia', 'Armazém', 'Guardo suas coisas com cuidado.'],
   ['aldo', 'Aldo', 'Guarda', 'A vila é segura. Lá fora, os golens revidam.'], ['bia', 'Bia', 'Guarda', 'Cuidado na floresta à noite.'], ['zeca', 'Zeca', 'Morador', 'Dizem que há ouro depois do rio.']];
 const RUAS = [['casa_a', .62], ['ferraria', .74], ['alquimia', .8], ['taverna', 1], ['mercado', .72], ['armazem', .82], ['equipamentos', .74], ['alfaiate', .64], ['carpintaria', .72]];
-const MATERIAIS = [['madeira', 'Madeira'], ['pedra', 'Pedra'], ['m_ferro', 'Ferro'], ['m_ouro', 'Ouro'], ['diamante', 'Diamante'], ['cristal', 'Cristal'], ['erva', 'Ervas'], ['trigo', 'Trigo'], ['peixe', 'Peixe'], ['machado', 'Machado'], ['picareta', 'Picareta'], ['vara', 'Vara de pesca']];
-const TERRENOS = [['Clareira do Lenhador', 150], ['Mata do Rio', 300], ['Pinheiral dos Ventos', 450], ['Refúgio do Bosque Antigo', 650], ['Fortaleza da Floresta', 900]];
-const TECLAS = [['W A S D', 'Andar'], ['Clique', 'Atacar'], ['Espaço', 'Esquiva'], ['Shift', 'Defender e aparar'], ['E', 'Falar e coletar'], ['I', 'Inventário'], ['M', 'Mapa'], ['J', 'Missões'], ['K', 'Perfil e profissões'], ['B', 'Construir'], ['T', 'Montar no cavalo'], ['X', 'Loja']];
+const TECLAS = [['Clique', 'Andar e atacar'], ['Botão direito', 'Soltar o poder'], ['F1 a F8', 'Escolher o poder'], ['Espaço', 'Esquiva'], ['V', 'Golpe comum'], ['Ctrl', 'Andar devagar'], ['E', 'Falar e coletar'], ['I', 'Inventário'], ['X', 'Loja'], ['M', 'Mapa'], ['B', 'Construir'], ['T', 'Montar no cavalo']];
 
 /* ---------- cena viva ---------- */
-document.documentElement.style.setProperty('--logo', `url(${CENA.logo})`);
 let cena = null;
 try { cena = criarCena($('cena')); if (cena) cena.pronta.catch(() => 0); } catch (e) { console.warn('Cena parada:', e.message); }
 
@@ -182,40 +180,42 @@ for (const b of [$('jogar2'), $('jogar3')]) {
   b.addEventListener('pointerenter', () => { cena?.queimar(b, .5, 6); tocar('faisca'); }); b.addEventListener('pointerleave', apaga); b.addEventListener('blur', apaga);
 }
 
-/* ---------- guerreiro em 360 graus ---------- */
+/* ---------- classes: o personagem em 360 graus ---------- */
 let olheiro = null;
 const folhas = {}, giro = $('giro'), gx = giro.getContext('2d');
-let traje = 'capa', vista = 0, giraSo = !calmo, pegou = null, velo = 0;
-$('trajes').innerHTML = TRAJES.map(([id, n, a, d]) => `<button type="button" data-t="${id}">${n}<small>Ataque ${a} &nbsp; Defesa ${d}</small></button>`).join('');
-$('pecas').innerHTML = ITENS.map(([id, n, v]) => `<li><img src="img/itens/${id}.webp" alt="" width="128" height="128" loading="lazy"><b>${n}</b>${v}</li>`).join('');
-function vestir(t) {
-  traje = t; const nivel = TRAJES.findIndex(x => x[0] === t);
-  for (const b of $('trajes').children) b.setAttribute('aria-pressed', b.dataset.t === t);
-  [...$('pecas').children].forEach((li, i) => li.classList.toggle('fora', ITENS[i][3] > nivel)); if (olheiro) carregarGiro(t); desenharGiro();
+let traje = 'eclipse', vista = 0, giraSo = !calmo, pegou = null, velo = 0;
+$('tres').innerHTML = Object.entries(CLASSES).map(([id, c]) => `<button type="button" data-c="${id}">${c.nome}</button>`).join('');
+function classe(id, t) {
+  const c = CLASSES[id]; for (const b of $('tres').children) b.setAttribute('aria-pressed', b.dataset.c === id);
+  $('sobre').textContent = c.sobre; $('roupas').hidden = c.roupas.length < 2;
+  $('roupas').innerHTML = c.roupas.map(([r, n]) => `<button type="button" data-t="${r}">${n}</button>`).join('');
+  $('magias').innerHTML = c.magias.map(([m, n, d]) => `<li><img src="img/poderes/${m}.webp" alt="" width="96" height="96" loading="lazy"><span><b>${n}</b>${d}</span></li>`).join('');
+  vestir(t || c.roupas[0][0]);
 }
-$('trajes').onclick = e => { const b = e.target.closest('button'); if (b) { vestir(b.dataset.t); tocar('magia'); } };
-function carregarGiro(t) { if (folhas[t]) return; const i = folhas[t] = new Image(); i.onload = desenharGiro; i.src = `img/giro/${t}.webp`; }   // cada traje só é baixado quando aparece
+function vestir(t) { traje = t; for (const b of $('roupas').children) b.setAttribute('aria-pressed', b.dataset.t === t); if (olheiro) carregarGiro(t); desenharGiro(); }
+$('tres').onclick = e => { const b = e.target.closest('button'); if (b) { classe(b.dataset.c); tocar('magia'); } };
+$('roupas').onclick = e => { const b = e.target.closest('button'); if (b) { vestir(b.dataset.t); tocar('faisca'); } };
+function carregarGiro(t) { if (folhas[t]) return; const i = folhas[t] = new Image(); i.onload = desenharGiro; i.src = `img/giro/${t}.webp`; }   // cada visual só é baixado quando aparece
 function desenharGiro() {
   const f = folhas[traje]; if (!f?.complete || !f.naturalWidth) return;
-  const i = ((Math.round(vista) % 36) + 36) % 36; gx.clearRect(0, 0, 472, 467); gx.drawImage(f, i % 6 * 472, Math.floor(i / 6) * 467, 472, 467, 0, 0, 472, 467);
+  const i = ((Math.round(vista) % 36) + 36) % 36; gx.clearRect(0, 0, 420, 416); gx.drawImage(f, i % 6 * 420, Math.floor(i / 6) * 416, 420, 416, 0, 0, 420, 416);
 }
 const palco = $('palco');
 palco.addEventListener('pointerdown', e => { pegou = [e.clientX, vista]; giraSo = false; velo = 0; palco.setPointerCapture(e.pointerId); });
-palco.addEventListener('pointermove', e => { if (!pegou) return; const n = pegou[1] - (e.clientX - pegou[0]) / 13; velo = n - vista; vista = n; desenharGiro(); });
+palco.addEventListener('pointermove', e => { if (!pegou) return; const n = pegou[1] + (e.clientX - pegou[0]) / 13; velo = n - vista; vista = n; desenharGiro(); });
 for (const ev of ['pointerup', 'pointercancel']) palco.addEventListener(ev, () => { pegou = null; });
-palco.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); giraSo = false; vista += e.key === 'ArrowLeft' ? 1 : -1; desenharGiro(); } });
-vestir('capa');
+palco.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); giraSo = false; vista += e.key === 'ArrowLeft' ? -1 : 1; desenharGiro(); } });
+classe('guerreiro', 'eclipse');
 
-/* ---------- criaturas ---------- */
-$('feras').innerHTML = FERAS.map((f, i) => `<button type="button" data-i="${i}" aria-label="${f.nome}: ver o ataque"><canvas width="${f.corte[2] * 2}" height="${f.corte[3] * 2}" style="--l:${Math.round(f.corte[2] * (f.id === 'golem' ? 1.9 : 1.5))}px"></canvas><b>${f.nome}</b>${f.dado}</button>`).join('');
-FERAS.forEach((f, i) => { f.el = $('feras').children[i]; f.g = f.el.firstChild.getContext('2d'); f.g.imageSmoothingQuality = 'high'; f.img = new Image(); f.img.onload = () => pintarFera(f); f.img.src = `img/criaturas/${f.id}.webp`; f.t = i * .7; f.ataque = -1; f.el.onclick = () => { f.ataque = 0; if (calmo) { f.ataque = .45; pintarFera(f); f.ataque = -1; } }; f.el.addEventListener('pointerenter', () => { if (f.ataque < 0 && !calmo) f.ataque = 0; }); });
-function pintarFera(f) {
-  if (!f.img.complete || !f.img.naturalWidth) return;
-  let l = Math.floor(f.t / 3.2) % 2, q = Math.floor(f.t * (l ? 8 : 5)) % f.linhas[l];
-  if (f.ataque >= 0) { l = 2; q = Math.min(f.linhas[2] - 1, Math.floor(f.ataque * 9)); }
-  const [x, y, w, h] = f.corte; f.g.clearRect(0, 0, w * 2, h * 2); f.g.drawImage(f.img, q * f.w + x, l * f.h + y, w, h, 0, 0, w * 2, h * 2);
+/* ---------- poderes das peças, chefes e mapas ---------- */
+$('pecas').innerHTML = PECAS.map(([i, p, n, d]) => `<li><div class="par"><img src="img/itens/${i}.webp" alt="" width="128" height="128" loading="lazy"><img src="img/poderes/${p}.webp" alt="" width="96" height="96" loading="lazy"></div><b>${n}</b>${d}</li>`).join('');
+$('feras').innerHTML = CHEFES.map(([i, n, o, v]) => `<figure><img src="img/chefes/${i}.webp" alt="${n}" width="320" height="320" loading="lazy"><figcaption><b>${n}</b>${o}, ${v.toLocaleString('pt-BR')} de vida<span class="vida"><i style="width:${v / 75}%"></i></span></figcaption></figure>`).join('');
+$('lista').innerHTML = MAPAS.map(([, n, l], i) => `<button type="button" data-i="${i}">${n}<small>${l}</small></button>`).join('');
+function mapa(i) {
+  const [id, n, l, t] = MAPAS[i]; $('vista').innerHTML = `<img src="img/mapas/${id}.webp" alt="${n}" loading="lazy"><div><b>${n}</b>${t ? `${l === 'nível 1' ? 'Desde o nível 1' : 'A partir do ' + l}. Território: ${t}` : 'Todos contra todos, sem perder itens.'}</div>`;
+  [...$('lista').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
 }
-$('poderes').innerHTML = PODERES.map(([id, n, d, k]) => `<li><img src="img/itens/${id}.webp" alt="" width="54" height="54" loading="lazy"><span><b>${n}</b>${d}</span><kbd>${k}</kbd></li>`).join('');
+$('lista').onclick = e => { const b = e.target.closest('button'); if (b) { mapa(+b.dataset.i); tocar('faisca'); } }; mapa(0);
 
 /* ---------- vila, base e teclas ---------- */
 $('gente').innerHTML = GENTE.map(([id, n], i) => `<button type="button" data-i="${i}"><img src="img/moradores/${id}.webp" alt="" width="240" height="240" loading="lazy"><b>${n}</b></button>`).join('');
@@ -226,8 +226,6 @@ function falar(i) {
 $('gente').onclick = e => { const b = e.target.closest('button'); if (b) falar(+b.dataset.i); };
 falar(0);
 $('ruas').innerHTML = RUAS.map(([n, k]) => `<img src="img/vila/${n}.webp" alt="" loading="lazy" style="height:${k * 100}%">`).join('');
-$('materiais').innerHTML = MATERIAIS.map(([id, n]) => `<li><img src="img/itens/${id}.webp" alt="" width="96" height="96" loading="lazy">${n}</li>`).join('');
-$('terrenos').innerHTML = TERRENOS.map(([n, p]) => `<li>${n}<b>${p} BETA COIN</b></li>`).join('');
 $('teclas').insertAdjacentHTML('beforeend', TECLAS.map(([k, n]) => `<div><kbd>${k}</kbd>${n}</div>`).join(''));
 
 /* ---------- trailer com cenas ---------- */
@@ -246,25 +244,23 @@ function vigiar() {
     else if (e.target.id === 'inicio' || e.target.id === 'baixar') cena?.mostrar(naTela.has($('inicio')) || naTela.has($('baixar')));
   }), { rootMargin: '200px 0px' });
   for (const v of document.querySelectorAll('.clipe')) { if (calmo) v.controls = true; olheiro.observe(v); }
-  for (const el of [$('inicio'), $('baixar'), palco, $('feras')]) olheiro.observe(el);
+  for (const el of [$('inicio'), $('baixar'), palco]) olheiro.observe(el);
   if (!rodando && !calmo) { rodando = true; requestAnimationFrame(laco); }
 }
 function laco(agora) {
   requestAnimationFrame(laco); const dt = Math.min(.05, (agora - ult) / 1000 || 0); ult = agora;
   if (naTela.has(palco) && !pegou) { if (giraSo) vista += dt * 5; else if (Math.abs(velo) > .02) { vista += velo; velo *= .93; } else velo = 0; if (giraSo || velo) desenharGiro(); }
-  if (naTela.has($('feras'))) for (const f of FERAS) { f.t += dt; if (f.ataque >= 0 && (f.ataque += dt) * 9 > f.linhas[2]) f.ataque = -1; pintarFera(f); }
 }
 
-/* ---------- no celular: mandar o link para o computador ---------- */
-if (toque && !/Windows/.test(navigator.userAgent)) {
-  $('celular').hidden = false; const link = location.protocol.startsWith('http') ? location.href.split('#')[0] : $('jogar3').href;
-  $('mandar').onclick = async () => {
-    try { if (navigator.share) { await navigator.share({ title: 'ARKON', url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(link); $('mandar').textContent = 'Link copiado'; } catch { $('mandar').textContent = link; }
-  };
-}
-
+/* ---------- versão mais nova: o site lê do lugar onde o jogo é publicado ---------- */
+fetch('https://api.github.com/repos/ffaahsiilva-eng/arkon-jogo/releases/latest').then(r => r.ok ? r.json() : null).then(d => {
+  const v = /(\d+\.\d+\.\d+)/.exec(d?.name || ''); if (!v || v[1] === '0.0.72') return;
+  const l = (d.body || '').split('\n').map(x => x.trim()).filter(x => /^[-*] /.test(x)).map(x => x.slice(2)).slice(0, 8);
+  if (l.length) { $('versao').textContent = 'Novidades da versão ' + v[1]; $('novas').replaceChildren(...l.map(x => Object.assign(document.createElement('li'), { textContent: x }))); }
+}).catch(() => 0);
 if (toque) $('gesto').textContent = 'Toque';
+if (/Android/.test(navigator.userAgent)) $('jogar3').before($('android'));   // no celular, o Android vem primeiro
+
 /* ---------- começo ---------- */
 vigiar();
 if (calmo) { $('cinema').hidden = true; document.body.classList.remove('preso'); } else passarFilme();

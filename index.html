@@ -3,36 +3,38 @@
 <head>
 <meta charset="utf-8">
 <title>ARKON</title>
-<meta name="claude:search" content="Site do jogo ARKON, um RPG medieval para Windows. Abre direto em um vídeo de entrada com golens, batalha e a logo; depois mostra o topo animado com guerreiro e castelo, guerreiro que gira em 360 graus, criaturas, moradores, construção de base e o botão para baixar o jogo. Entrar e criar conta ficam na barra de cima.">
+<meta name="description" content="ARKON, RPG medieval online para Windows e Android. Guerreiro, Mago e Elfo, guildas em guerra, chefes e ranking ao vivo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d0706">
+<meta name="theme-color" content="#050304">
 <link rel="icon" href="img/icone.png">
 <style>
-/* Cores tiradas do jogo: noite, carmim da armadura, ouro da interface, areia da praça e verde da floresta */
+/* Cores do HUD do jogo: preto, ouro, carmim das bandeiras e o azul e o verde dos cajados */
 @font-face{font-family:"Source Serif 4";src:url(fontes/source-serif-4.woff2) format("woff2");font-weight:200 900;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fontes/source-sans-3.woff2) format("woff2");font-weight:200 900;font-display:swap}
-:root{color-scheme:dark;--noite:#0d0706;--ouro:#f2c465;--creme:#f7ecd0;--suave:#cfc3a4;--carmim:#7c0d12;--areia:#dcb878;--tinta:#2a1608;--mata:#1b2610;--serif:"Source Serif 4",Georgia,serif}
+:root{color-scheme:dark;--noite:#070405;--ouro:#f2c465;--ouro2:#b9792a;--creme:#f4ead4;--suave:#c9bda3;--carmim:#8e1015;--serif:"Source Serif 4",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:76px;scroll-behavior:smooth;background:var(--noite)}
+html{overflow-x:clip;scroll-padding-top:84px;scroll-behavior:smooth;background:var(--noite);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--noite);color:var(--creme);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 body.preso{overflow:hidden}
-html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 img,video{display:block;max-width:100%;height:auto}
 h1,h2,h3{font-family:var(--serif);font-weight:640;line-height:1.08;margin:0;text-wrap:balance}
-h2{font-size:clamp(32px,4.4vw,52px);color:var(--ouro)}h3{font-size:22px;color:var(--ouro)}
+h2{font-size:clamp(32px,4.4vw,54px);color:var(--ouro);text-shadow:0 2px 0 #3a1c06,0 0 40px #c2601044}h3{font-size:22px;color:var(--ouro)}
 p{margin:0;max-width:62ch}a{color:var(--ouro)}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #ffe9a8;outline-offset:3px;border-radius:4px}
 [hidden]{display:none!important}
-.faixa{position:relative;padding:clamp(56px,8vw,112px) max(5vw,18px)}
-@media(max-width:640px){.faixa{padding-block:46px}}
+.faixa{position:relative;padding:clamp(60px,8vw,116px) max(5vw,18px);background:var(--noite)}
+@media(max-width:640px){.faixa{padding-block:52px}}
 .meio{max-width:1240px;margin-inline:auto}
-.caixa{border:20px solid transparent;border-image:url(img/caixa.webp) 22 fill/20px}
+.topo2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 60px;align-items:end;margin-bottom:clamp(24px,3.4vw,44px)}
+@media(max-width:800px){.topo2{grid-template-columns:minmax(0,1fr)}}
+.caixa{border:22px solid transparent;border-image:url(img/cartao.webp) 24 fill/22px;background:none}
+.ouro{border:34px solid transparent;border-image:url(img/moldura.webp) 60 fill/40px/8px}
 .placa{display:block;padding:0;border:0;background:none;transition:transform .16s,filter .16s}
-.placa img{width:100%}.placa:hover{transform:scale(1.035);filter:brightness(1.18)}.placa:active{transform:scale(.98)}
-.claro{background:none;border:0;padding:11px 14px;min-height:44px;color:var(--creme);text-decoration:underline;text-decoration-color:var(--ouro);text-underline-offset:5px;text-shadow:0 1px 4px #000}
+.placa img{width:100%}.placa:hover{transform:scale(1.035);filter:brightness(1.2)}.placa:active{transform:scale(.98)}
+.claro{background:none;border:0;padding:11px 14px;min-height:44px;color:var(--creme);text-shadow:0 1px 4px #000}
 .claro:hover{color:#fff}
-#cena{position:fixed;inset:0;width:100%;height:100%;height:100lvh;background:#050304 url(img/cenario.webp) 50% 0/cover}
+#cena{position:fixed;inset:0;width:100%;height:100%;height:100lvh;background:#050304}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -44,7 +46,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 #cinema{position:fixed;inset:0;z-index:20;background:#000;display:grid;place-items:center;overflow:hidden}
 #cinema video{width:100%;height:100%;object-fit:contain}
 #cinema #pular{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:22px}
-#cinema button,.pino{border:18px solid transparent;border-image:url(img/caixa.webp) 22 fill/18px;background:none;padding:0 6px;font-family:var(--serif);font-size:17px;line-height:18px;min-height:48px;color:var(--ouro)}
+#cinema button,.pino{border:18px solid transparent;border-image:url(img/cartao.webp) 22 fill/18px;background:none;padding:0 6px;font-family:var(--serif);font-size:17px;line-height:18px;min-height:48px;color:var(--ouro)}
 #cinema button:hover,.pino:hover{border-image-source:url(img/botao.webp);color:#fff}
 #cinema #ligar{position:absolute;left:50%;bottom:max(22px,7vh);transform:translateX(-50%);border-image-source:url(img/botao.webp);font-size:clamp(19px,2.2vw,25px);line-height:26px;color:#fff;white-space:nowrap;animation:chama 1s infinite alternate}
 @keyframes chama{to{filter:brightness(1.45) drop-shadow(0 0 18px #ff7a1e)}}
@@ -68,7 +70,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 @keyframes chega{from{opacity:0;transform:translateY(-26px) scale(.96)}}
 #acesso::backdrop{background:radial-gradient(circle at 50% 40%,#3a0a08b0,#050304e6)}
 #acesso form{background:#0b0607;box-shadow:0 0 90px #c23a1066,0 18px 60px #000}
-#acesso .titulo{width:210px;margin:0 auto 8px}
+#acesso .titulo{width:190px;margin:0 auto 8px}
 #acesso .x{position:absolute;right:14px;top:10px;z-index:1;width:44px;height:44px;border:0;background:none;color:var(--ouro);font-size:26px;line-height:1}
 .abas{display:grid;grid-template-columns:1fr 1fr;margin:0 0 10px}
 .abas button{background:none;border:0;border-bottom:2px solid #6b5526;padding:9px;min-height:44px;font-family:var(--serif);font-size:19px;color:var(--suave)}
@@ -91,13 +93,13 @@ label.campo{display:block;margin-top:8px;font-size:15px;color:var(--suave)}
 </style>
 <dialog id="acesso" aria-label="Acesso à conta">
   <button class="x" id="fechar" type="button" aria-label="Fechar">&times;</button>
-  <form id="entrada" class="caixa" novalidate>
-    <img class="titulo" src="img/titulo.webp" width="368" height="68" alt="ARKON">
+  <form id="entrada" class="ouro" novalidate>
+    <img class="titulo" src="img/logo.webp" width="900" height="450" alt="ARKON">
     <div class="abas" role="tablist" aria-label="Acesso">
       <button type="button" role="tab" id="aba-entrar" aria-selected="true">Entrar</button>
       <button type="button" role="tab" id="aba-criar" aria-selected="false">Criar conta</button>
     </div>
-    <label class="campo" for="nome" id="batismo" hidden>Nome do guerreiro<span><input id="nome" name="nickname" autocomplete="nickname" autocapitalize="off" spellcheck="false" maxlength="14" placeholder="De 3 a 14 letras"></span></label>
+    <label class="campo" for="nome" id="batismo" hidden>Nome da conta<span><input id="nome" name="nickname" autocomplete="nickname" autocapitalize="off" spellcheck="false" maxlength="14" placeholder="De 3 a 14 letras"></span></label>
     <label class="campo" for="email">E-mail<span><input id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="voce@exemplo.com"></span></label>
     <label class="campo" for="codigo" id="carta" hidden>Código do e-mail<span><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6 números"></span></label>
     <label class="campo" for="senha" id="segredo"><b id="rotulo-senha">Senha</b><span><input id="senha" name="password" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="olho" id="olho" aria-label="Mostrar a senha" aria-pressed="false">Mostrar</button></span></label>
@@ -114,37 +116,34 @@ label.campo{display:block;margin-top:8px;font-size:15px;color:var(--suave)}
 <div id="site">
 <style>
 #site{position:relative;z-index:1}
-.logo{position:relative}
-.logo img{width:100%}
-.logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,#fff3c8 50%,transparent 58%) 160% 0/260% 100% no-repeat;-webkit-mask:var(--logo) center/100% 100%;mask:var(--logo) center/100% 100%;mix-blend-mode:screen;opacity:.85;animation:corre 5s 1.4s infinite}
 .logo.bate{animation:bate .42s cubic-bezier(.5,0,.9,.6) .3s both}
+.logo img{width:100%;filter:drop-shadow(0 12px 30px #000)}
 @keyframes bate{from{transform:scale(3.2) rotate(-6deg);opacity:0}60%{opacity:1}to{transform:none}}
-@keyframes corre{from{background-position:160% 0}30%,to{background-position:-60% 0}}
-/* fio de ouro com o losango no meio */
 .fio{display:block;height:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 17'%3E%3Cpath d='M0 8.5h9l8-7.5 8 7.5h9' fill='none' stroke='%23c98a2e'/%3E%3Cpath d='M17 3l6 5.5-6 5.5-6-5.5z' fill='%23140a06' stroke='%23f2c465' stroke-width='1.3'/%3E%3Cpath d='M17 6l3 2.5-3 2.5-3-2.5z' fill='%23ffe9a8'/%3E%3C/svg%3E") center/34px 17px no-repeat,radial-gradient(closest-side,#ffb84a66,transparent) center/170px 17px no-repeat,linear-gradient(90deg,transparent,#b9792a 28%,#ffdf95 50%,#b9792a 72%,transparent) center/100% 1px no-repeat}
-#topo{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:0 clamp(20px,3.4vw,64px);padding:0 max(5.4vw,16px);height:72px;margin-bottom:-72px;background:linear-gradient(#030202 62%,#030202e0)}
+#topo{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:0 clamp(16px,2.6vw,48px);padding:0 max(4vw,16px);height:72px;margin-bottom:-72px;background:linear-gradient(#030202f5 62%,#030202c0)}
 #topo .fio{position:absolute;left:0;right:0;bottom:-8px;pointer-events:none;background-size:34px 17px,260px 17px,100% 1px}
-#topo>a img{height:clamp(30px,2.2vw,42px);width:auto;flex:none;max-width:none}
-#topo nav{display:flex;gap:clamp(0px,.7vw,14px);flex:1;overflow-x:auto;scrollbar-width:none}
-#topo nav a{flex:none;padding:10px 12px;font-size:clamp(17px,1.15vw,21px);color:var(--creme);text-decoration:none;text-shadow:0 1px 2px #000}
+#topo>a img{height:62px;width:auto;flex:none;max-width:none}
+#topo nav{display:flex;gap:clamp(0px,.6vw,12px);flex:1;overflow-x:auto;scrollbar-width:none}
+#topo nav a{flex:none;padding:10px;font-size:clamp(16.5px,1.12vw,20px);color:var(--creme);text-decoration:none;text-shadow:0 1px 2px #000}
 #topo nav a:hover{color:var(--ouro);text-decoration:underline;text-underline-offset:7px}
-#topo .conta{display:flex;align-items:center;flex:none;font-size:clamp(16px,1.1vw,20px)}
-#topo .conta>*{min-height:44px;padding:0 clamp(9px,.95vw,18px);border:0;background:none;color:var(--suave);display:flex;align-items:center;gap:7px}
+#topo nav a[href="#ranking"]{color:var(--ouro)}
+#topo .conta{display:flex;align-items:center;flex:none;font-size:clamp(16px,1.1vw,19px)}
+#topo .conta>*{min-height:44px;padding:0 clamp(8px,.85vw,16px);border:0;background:none;color:var(--suave);display:flex;align-items:center;gap:7px}
 #topo .conta>*+*{border-left:1px solid #8a6a2c55}
 #topo .conta button:hover{color:#fff}
 #topo .conta b{font-family:var(--serif);color:var(--ouro);font-weight:640;max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:44px}
-#topo .conta #ir-criar{border:14px solid transparent;border-image:url(img/botao.webp) 26 fill/14px;color:#ffe9b0;font-family:var(--serif);line-height:18px;min-height:0;padding:0 4px;margin:0 8px}
+#topo .conta #ir-criar{border:14px solid transparent;border-image:url(img/botao.webp) 26 fill/14px;color:#ffe9b0;font-family:var(--serif);line-height:18px;min-height:0;padding:0 4px;margin:0 8px;white-space:nowrap}
 #topo .conta #ir-criar:hover{filter:brightness(1.3)}
 #topo .conta #ir-criar+*{border-left:0}
 #menu,#topo .so-menu{display:none}
-@media(max-width:940px){
-#topo{height:58px;margin-bottom:-58px;padding:0 6px 0 14px;gap:0;background:linear-gradient(#030202 70%,#030202ea)}
-html{scroll-padding-top:62px}
-#topo>a img{height:clamp(22px,6.4vw,30px)}
+@media(max-width:1080px){
+#topo{height:58px;margin-bottom:-58px;padding:0 6px 0 10px;gap:0;background:linear-gradient(#030202 70%,#030202ea)}
+html{scroll-padding-top:66px}
+#topo>a img{height:46px}
 #topo .conta{margin-left:auto;font-size:16px}
 #topo .conta>*{padding:0 9px}#topo .conta>*+*{border-left:0}
 #topo .conta #som,#topo .conta #sair{display:none}
-#topo .conta #ir-criar{margin:0 3px;padding:0 1px;white-space:nowrap}
+#topo .conta #ir-criar{margin:0 3px;padding:0 1px}
 #topo .conta b{max-width:38vw;font-size:17px}
 #menu{display:grid;place-items:center;width:48px;height:48px;flex:none;border:0;background:none;color:var(--ouro)}
 #menu i,#menu i::before,#menu i::after{display:block;width:24px;height:2.5px;border-radius:2px;background:currentColor;transition:.22s}
@@ -156,23 +155,24 @@ html{scroll-padding-top:62px}
 #topo .so-menu{font:17px "Source Sans 3",sans-serif;color:var(--suave)}
 #topo .so-menu[hidden]{display:none}
 }
-@media(max-width:350px){#topo{padding:0 2px 0 6px}#topo>a img{height:18px}#topo .conta{font-size:14.5px}#topo .conta>*{padding:0 5px}#menu{width:42px}}
-@media(max-width:940px) and (max-height:520px){#topo{height:48px;margin-bottom:-48px}html{scroll-padding-top:52px}#topo nav{top:48px;max-height:calc(100dvh - 48px)}#menu{height:44px}#topo nav{grid-template-columns:repeat(4,1fr)}}
-#inicio{position:relative;min-height:max(100vh,560px);min-height:max(100svh,560px);display:grid;justify-items:center;align-content:start;text-align:center;padding:max(21svh,96px) 16px 24px}
-#inicio::after{content:"";position:absolute;inset:auto 0 0;height:15%;background:linear-gradient(transparent,var(--noite));pointer-events:none}
+@media(max-width:350px){#topo{padding:0 2px 0 4px}#topo>a img{height:36px}#topo .conta{font-size:14.5px}#topo .conta>*{padding:0 5px}#menu{width:42px}}
+@media(max-width:1080px) and (max-height:520px){#topo{height:48px;margin-bottom:-48px}html{scroll-padding-top:52px}#topo>a img{height:38px}#topo nav{top:48px;max-height:calc(100dvh - 48px)}#menu{height:44px}#topo nav{grid-template-columns:repeat(4,1fr)}}
+#inicio{overflow:clip;position:relative;min-height:max(100vh,560px);min-height:max(100svh,560px);display:grid;justify-items:center;align-content:center;text-align:center;padding:84px 16px 40px}
+#inicio::after{content:"";position:absolute;inset:auto 0 0;height:14%;background:linear-gradient(transparent,var(--noite));pointer-events:none}
 #inicio>*{position:relative;z-index:1}
-#inicio .logo{width:min(37vw,81svh)}
-#inicio .fio{width:min(37vw,81svh)}
-#inicio p{font-family:var(--serif);font-size:clamp(18px,min(1.42vw,3.1svh),30px);line-height:1.42;max-width:24em;padding:1.2svh 40px;text-shadow:0 2px 3px #000,0 0 14px #000,0 0 26px #000;background:radial-gradient(closest-side,#050304a8,transparent);text-wrap:balance}
-#inicio .placa{width:min(24.6vw,54svh);margin-top:1.6svh}
-#inicio .claro{margin-top:2.2svh;font-family:var(--serif);font-size:clamp(17px,min(1.2vw,2.7svh),23px);text-decoration:none;padding:8px 4px 7px;background:linear-gradient(90deg,#b9792a,#ffdf95,#b9792a) bottom/100% 1.5px no-repeat}
-@media(max-aspect-ratio:1/1){#inicio{padding-top:43svh}#inicio .logo,#inicio .fio{width:min(88vw,520px)}#inicio .placa{width:min(300px,74vw)}#inicio p{padding-inline:12px;background:radial-gradient(closest-side,#050304d0,#05030400)}}
-@media(min-aspect-ratio:1/1) and (max-width:1100px){#inicio .logo,#inicio .fio{width:min(52vw,81svh)}#inicio .placa{width:min(34vw,54svh)}}
-@media(max-height:520px) and (min-aspect-ratio:1/1){#inicio{min-height:100svh;padding-top:66px;padding-bottom:10px}#inicio .logo,#inicio .fio{width:min(44vw,88svh)}#inicio p{font-size:16px;padding-block:3px}#inicio .placa{width:min(30vw,62svh);margin-top:4px}#inicio .claro{margin-top:4px;font-size:16px;padding-block:4px;min-height:40px}}
+#inicio .logo{width:min(35vw,72svh)}
+#inicio p{font-family:var(--serif);font-size:clamp(18px,min(1.42vw,3svh),28px);line-height:1.4;max-width:21em;padding:1.4svh 30px;text-shadow:0 2px 3px #000,0 0 14px #000,0 0 26px #000;text-wrap:balance}
+#inicio .fio{width:min(32vw,64svh)}
+#inicio .placa{width:min(23vw,50svh);margin-top:1.4svh}
+#inicio .links{display:flex;gap:6px 26px;flex-wrap:wrap;justify-content:center;margin-top:1.2svh}
+#inicio .links>*{display:inline-flex;align-items:center;line-height:1.3;font-family:var(--serif);font-size:clamp(16.5px,min(1.15vw,2.5svh),21px);text-decoration:none;padding:9px 4px 7px;min-height:44px;color:var(--creme);background:linear-gradient(90deg,#b9792a,#ffdf95,#b9792a) bottom/100% 1.5px no-repeat;text-shadow:0 1px 4px #000}
+@media(max-aspect-ratio:1/1){#inicio{align-content:start;padding-top:calc(46px + min(80vw,56svh))}#inicio .logo{width:min(84vw,46svh)}#inicio .fio{width:min(80vw,480px)}#inicio .placa{width:min(300px,70vw)}#inicio p{padding-inline:8px}}
+@media(min-aspect-ratio:1/1) and (max-width:1100px){#inicio .logo{width:min(46vw,72svh)}#inicio .placa{width:min(32vw,50svh)}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){#inicio{min-height:100svh;padding:52px 16px 10px}#inicio .logo{width:min(34vw,72svh)}#inicio p{font-size:16px;padding-block:2px}#inicio .placa{width:min(26vw,54svh);margin-top:2px}#inicio .links{margin-top:0}#inicio .links>*{font-size:15.5px}}
 </style>
 <header id="topo">
-  <a href="#inicio" aria-label="Voltar ao início"><img src="img/titulo.webp" width="368" height="68" alt="ARKON"></a>
-  <nav id="secoes" aria-label="Seções"><a href="#guerreiro">Guerreiro</a><a href="#video">Vídeo</a><a href="#combate">Combate</a><a href="#vila">Vila</a><a href="#base">Base</a><a href="#baixar">Baixar</a><button class="so-menu" id="som-menu" type="button">Som ligado</button><button class="so-menu" id="sair-menu" type="button" hidden>Sair da conta</button></nav>
+  <a href="#inicio" aria-label="Voltar ao início"><img src="img/logo.webp" width="900" height="450" alt="ARKON"></a>
+  <nav id="secoes" aria-label="Seções"><a href="#ranking">Ranking</a><a href="#classes">Classes</a><a href="#poderes">Poderes</a><a href="#chefes">Chefes</a><a href="#mapas">Mapas</a><a href="#vila">Vila</a><a href="#video">Vídeo</a><a href="#baixar">Baixar</a><button class="so-menu" id="som-menu" type="button">Som ligado</button><button class="so-menu" id="sair-menu" type="button" hidden>Sair da conta</button></nav>
   <div class="conta">
     <button id="ir-entrar" type="button">Entrar</button><button id="ir-criar" type="button">Criar conta</button>
     <b id="quem" hidden></b>
@@ -184,50 +184,202 @@ html{scroll-padding-top:62px}
 </header>
 
 <section id="inicio">
-  <div class="logo" id="logo-inicio"><img src="img/logo.webp" width="900" height="363" alt="ARKON, o mundo medieval online"></div>
+  <h1 class="logo" id="logo-inicio"><img src="img/logo.webp" width="900" height="450" alt="ARKON"></h1>
+  <p>Escolha sua classe, funde uma guilda e tome os territórios de Arkon.</p>
   <span class="fio" aria-hidden="true"></span>
-  <p>Crie seu guerreiro, derrube golens e erga a sua base no meio da floresta.</p>
-  <span class="fio" aria-hidden="true"></span>
-  <a class="placa" id="jogar2" href="#baixar"><img src="img/jogar.webp" width="460" height="140" alt="Jogar: ir para o download"></a>
-  <button class="claro" id="rever" type="button">Ver a abertura de novo</button>
+  <a class="placa" id="jogar2" href="#baixar"><img src="img/jogar.webp" width="520" height="174" alt="Jogar: ir para o download"></a>
+  <div class="links"><a href="#ranking">Ver o ranking</a><button class="claro" id="rever" type="button">Ver a abertura de novo</button></div>
 </section>
 
+<!-- ================= RANKING ================= -->
 <style>
-#guerreiro{background:radial-gradient(90% 120% at 25% 60%,#4a1208,#1a0806 55%,var(--noite))}
-#guerreiro .meio{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
-#palco{position:relative;border:3px solid #a47a2e;box-shadow:0 0 0 5px #1a0c06,0 0 0 6px #6b4a1a,0 24px 70px #000b;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-#palco:active{cursor:grabbing}
-#palco img{width:100%;pointer-events:none}
-#palco canvas{position:absolute;left:15.4%;top:13.5%;width:69.3%;filter:drop-shadow(0 14px 12px #0009)}
-#palco::after{content:"";position:absolute;left:14%;right:14%;top:78%;height:19%;border-radius:50%;background:radial-gradient(closest-side,#ffb84a66,#ff8a1a22 60%,transparent);mix-blend-mode:screen;animation:pulsa 3s infinite alternate}
-@keyframes pulsa{from{opacity:.4}}
-#palco p{position:absolute;inset:auto 0 0;max-width:none;text-align:center;padding:26px 8px 9px;font-size:15px;color:var(--creme);background:linear-gradient(transparent,#0d0706cc)}
-.trajes{display:grid;gap:8px;margin:22px 0}
-.trajes button{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;border:20px solid transparent;border-image:url(img/caixa.webp) 22 fill/20px;background:none;margin:0;padding:0 2px;font-family:var(--serif);font-size:19px}
-.trajes button[aria-pressed=true]{border-image-source:url(img/botao.webp);color:#fff}
-.trajes small{font:15px "Source Sans 3",sans-serif;color:var(--suave);white-space:nowrap}.trajes [aria-pressed=true] small{color:#ffe2a0}
-.pecas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.25;text-align:center;color:var(--suave)}
-.pecas li{transition:opacity .3s,filter .3s}.pecas li.fora{opacity:.36;filter:grayscale(1)}
-.pecas img{width:min(72px,100%);margin:0 auto 4px;filter:drop-shadow(0 4px 5px #000)}.pecas b{display:block;color:var(--creme);font-weight:600}
-@media(max-height:520px) and (min-width:600px){#guerreiro .meio,#baixar .meio{align-items:start}#palco{position:sticky;top:62px;max-width:76svh;margin-inline:auto}}
-@media(max-width:480px),(min-width:641px) and (max-width:1000px){.trajes button{flex-direction:column;align-items:flex-start;gap:0;margin:0}}
-@media(max-width:640px){#guerreiro .meio{grid-template-columns:minmax(0,1fr)}}
+#ranking{background:linear-gradient(#070405 0,#07040500 16%,#070405b0 62%,#070405 92%),url(img/castelo.webp) 50% 0/100% auto no-repeat #070405;overflow:hidden}
+@media(max-width:900px){#ranking{background-size:auto,auto 720px}}
+#ranking .topo2{margin-bottom:26px}
+#frescor{font-size:16px;color:var(--suave)}#frescor button{border:0;background:none;color:var(--ouro);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}
+/* podio: tres bandeiras penduradas, como as da tela inicial */
+#podio{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2.6vw,38px);max-width:1000px;align-items:start}
+#podio li{--c:#5a5a68;position:relative;text-align:center;filter:drop-shadow(0 22px 26px #000)}
+#podio li:nth-child(1){order:2}#podio li:nth-child(2){order:1;margin-top:clamp(26px,5vw,66px)}#podio li:nth-child(3){order:3;margin-top:clamp(40px,7.4vw,98px)}
+#podio li::before{content:"";position:absolute;z-index:2;left:-3%;right:-3%;top:-7px;height:14px;border-radius:8px;background:linear-gradient(#ffe9a8,#c98a2e 45%,#6b3d10);box-shadow:0 3px 8px #000}
+.pano{position:relative;padding:3px 3px 5px;background:linear-gradient(#ffdf95,#b9792a 40%,#8a5a20);clip-path:polygon(0 0,100% 0,100% calc(100% - 13cqw),50% 100%,0 calc(100% - 13cqw))}
+#podio li{container-type:inline-size}
+.pano>div{padding:clamp(18px,8cqw,30px) 6cqw 21cqw;clip-path:polygon(0 0,100% 0,100% calc(100% - 13cqw),50% 100%,0 calc(100% - 13cqw));background:linear-gradient(90deg,#0007,transparent 18%,#ffffff10 34%,transparent 52%,#0005 74%,transparent 88%,#0007),linear-gradient(color-mix(in srgb,var(--c) 58%,#0a0506),color-mix(in srgb,var(--c) 20%,#0a0506) 78%)}
+#podio li:nth-child(1) .pano{animation:balanca 6s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes balanca{from{transform:skewX(-.5deg)}to{transform:skewX(.5deg)}}
+.lugar{font:700 clamp(26px,17cqw,58px)/1 var(--serif);color:#ffe9a8;text-shadow:0 2px 0 #4a2606,0 0 22px #000}
+.brasao{image-rendering:pixelated;width:min(62cqw,190px);aspect-ratio:1;margin:10px auto 12px;display:block;background:#0a0607;border:3px solid #d9a44a;box-shadow:0 0 0 3px #1a0d06,0 0 34px #0009}
+.guilda{display:block;font:640 clamp(16px,10cqw,30px)/1.1 var(--serif);color:#fff;overflow-wrap:anywhere;text-shadow:0 2px 6px #000}
+.sigla{color:#ffe0a0}
+.pontos{display:block;margin-top:8px;font:700 clamp(22px,14cqw,46px)/1 var(--serif);color:var(--ouro);text-shadow:0 2px 6px #000}
+.pontos small{display:block;font:600 clamp(13px,5.2cqw,16px)/1.3 "Source Sans 3",sans-serif;color:var(--creme)}
+.dados{display:block;margin-top:9px;font-size:clamp(13px,5.2cqw,16px);line-height:1.35;color:var(--creme);text-shadow:0 1px 3px #000}
+#podio .vaga{opacity:.62}#podio .vaga .brasao{background:repeating-conic-gradient(#1d1416 0 25%,#120b0d 0 50%) 0/25% 25%;border-color:#6b5526}
+#outras{list-style:none;padding:0;margin:26px auto 0;max-width:1000px;display:grid;gap:4px}
+#outras li{display:grid;grid-template-columns:44px 46px minmax(0,1fr) auto;gap:14px;align-items:center;border:14px solid transparent;border-image:url(img/cartao.webp) 24 fill/18px;padding:0 6px}
+#outras .brasao{width:44px;margin:0;border-width:2px;box-shadow:none}#outras b{font:640 19px var(--serif);color:var(--creme)}#outras span{color:var(--suave);font-size:15px}#outras strong{color:var(--ouro);font:640 21px var(--serif);text-align:right}
+#como{display:flex;gap:22px;align-items:center;margin:clamp(30px,4vw,50px) auto 0;max-width:820px}#como p:first-child{flex:none}#como p{color:var(--creme)}#como b{font:700 clamp(38px,5vw,58px)/1 var(--serif);color:var(--ouro)}
+/* assassinos */
+#assassinos{margin-top:clamp(56px,7vw,96px)}
+#mortais{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+#fila{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#fila button{width:100%;display:grid;grid-template-columns:38px 62px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:none;border:12px solid transparent;border-image:url(img/cartao.webp) 24 fill/18px;padding:0 6px 0 2px;transition:filter .15s}
+#fila button:hover{filter:brightness(1.35)}#fila [aria-pressed=true]{border-image-source:url(img/botao.webp);border-image-slice:26 fill}
+#fila .n{font:700 25px/1 var(--serif);color:var(--suave);text-align:center}#fila li:nth-child(1) .n{color:#ffd65c;font-size:32px}#fila li:nth-child(2) .n{color:#e2e6ee}#fila li:nth-child(3) .n{color:#e39a5c}
+#fila img.rosto{width:62px;height:62px;object-fit:cover;background:radial-gradient(circle at 50% 30%,#54301c,#120a0a);border:2px solid #b9792a}
+#fila .q{display:block;line-height:1.25}#fila .q b{display:flex;align-items:center;gap:7px;font:640 20px/1.2 var(--serif);color:#fff}#fila .q b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fila .q small{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--suave)}[aria-pressed=true] small{color:#ffe2b8!important}
+#fila .q .brasao{width:20px;margin:0;border:0;box-shadow:none;flex:none}
+.coroa{width:26px;height:auto;flex:none;filter:drop-shadow(0 0 5px #ffb62a)}
+#fila .k{font:700 28px/1 var(--serif);color:var(--ouro);text-align:right}#fila .k small{display:block;font:600 13px "Source Sans 3",sans-serif;color:var(--suave)}
+#perfil{position:sticky;top:92px}
+#perfil>div{margin:-8px}
+#perfil .palco{position:relative;height:clamp(330px,33vw,430px);background:linear-gradient(#07040500 70%,#0b0708),url(img/altar.webp) 50% 78%/cover;overflow:hidden}
+#perfil .palco>img{position:absolute;left:50%;bottom:4%;height:92%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 16px 12px #000a)}
+#perfil .palco .brasao{position:absolute;left:12px;top:12px;width:64px;margin:0}
+#perfil .palco .medalha{position:absolute;right:12px;top:10px;font:700 46px/1 var(--serif);color:#ffe9a8;text-shadow:0 2px 0 #4a2606,0 0 18px #000}
+#perfil .ficha{padding:14px 6px 2px}
+#perfil h3{display:flex;align-items:center;gap:10px;font-size:29px;overflow-wrap:anywhere}#perfil h3 .coroa{width:36px}
+#perfil .sub{color:var(--suave)}
+#perfil dl{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;text-align:center;border-block:1px solid #b9792a66}
+#perfil dl div{padding:9px 4px}#perfil dl div+div{border-left:1px solid #b9792a44}#perfil dt{font-size:14.5px;color:var(--suave)}#perfil dd{margin:0;font:700 27px/1.1 var(--serif);color:var(--ouro)}
+#perfil ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#perfil li{aspect-ratio:1;display:grid;place-items:center;border:1px solid #8a6a2c;background:radial-gradient(#2a1c14,#0c0809)}#perfil li img{width:86%}#perfil li:empty{opacity:.4}
+#perfil .vazio{text-align:center;padding:16px 8px 8px}#perfil .vazio p{margin:8px auto 0;color:var(--suave)}
+#perfil .sombra{filter:brightness(0) drop-shadow(0 0 18px #c23a10)!important;opacity:.85}
+#vazio-fila{border:22px solid transparent;border-image:url(img/cartao.webp) 24 fill/22px;padding:10px 12px}#vazio-fila p{margin-top:8px}
+#mais{margin:10px auto 0;display:block}
+@media(max-width:860px){#mortais{grid-template-columns:minmax(0,1fr)}#perfil{position:static;order:-1}#fila button{grid-template-columns:30px 54px minmax(0,1fr) auto;gap:10px}#fila img.rosto{width:54px;height:54px}}
+@media(max-width:380px){#fila .q b{font-size:17.5px}#fila .k{font-size:23px}#fila .q small{font-size:14px}}
 </style>
-<section id="guerreiro" class="faixa"><div class="meio">
-  <div id="palco" tabindex="0" role="img" aria-label="Guerreiro em 360 graus. Use as setas esquerda e direita para girar.">
-    <img src="img/salao.webp" width="890" height="790" alt=""><canvas id="giro" width="472" height="467"></canvas><p>Arraste para girar</p>
-  </div>
-  <div>
-    <h2>Vista a armadura do Leão</h2>
-    <p style="margin-top:14px">Todo guerreiro chega à vila com roupa de viagem, espada e escudo. As peças do Leão entram uma a uma no inventário e aparecem no personagem.</p>
-    <div class="trajes" id="trajes"></div>
-    <ul class="pecas" id="pecas"></ul>
+<section id="ranking" class="faixa"><div class="meio">
+  <div class="topo2"><h2>Guildas em guerra</h2><p id="frescor" role="status">Buscando o ranking...</p></div>
+  <ol id="podio" aria-label="As três guildas com mais pontos de batalha"></ol>
+  <ol id="outras" start="4" hidden></ol>
+  <div id="como"><p><b>+10</b></p><p>Cada rival derrotado em duelo, no ringue ou na guerra vale 10 pontos para a guilda de quem venceu. A mesma pessoa só volta a valer depois de 10 minutos, e colegas de guilda não contam.</p></div>
+
+  <div id="assassinos">
+    <div class="topo2"><h2>Assassinos de Arkon</h2><p>Quem mais derrotou jogadores em duelos, no ringue e na guerra. <span id="gesto">Clique</span> em um nome para ver o perfil.</p></div>
+    <div id="mortais"><div><ol id="fila"></ol><button id="mais" class="claro" type="button" hidden>Mostrar mais</button><div id="vazio-fila" hidden></div></div><div id="perfil" class="ouro" aria-live="polite"><div></div></div></div>
   </div>
 </div></section>
 
+<!-- ================= CLASSES ================= -->
+<style>
+#classes{background:radial-gradient(70% 60% at 24% 50%,#3a1408,#12080a 60%,var(--noite))}
+#classes .meio>.lados{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+#palco{position:relative;aspect-ratio:1/1.06;background:url(img/altar.webp) 50% 100%/cover;border:3px solid #a47a2e;box-shadow:0 0 0 5px #1a0c06,0 0 0 6px #6b4a1a,0 24px 70px #000b;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}
+#palco:active{cursor:grabbing}
+#palco canvas{position:absolute;left:4%;bottom:15.5%;width:92%;filter:drop-shadow(0 14px 12px #000a)}
+#palco p{position:absolute;inset:auto 0 0;max-width:none;text-align:center;padding:26px 8px 9px;font-size:15px;background:linear-gradient(transparent,#0d0706e0)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:20px 0 16px}
+.tres button{border:18px solid transparent;border-image:url(img/cartao.webp) 24 fill/20px;background:none;padding:0;font:640 clamp(17px,1.7vw,22px)/1.2 var(--serif)}
+.tres [aria-pressed=true]{border-image-source:url(img/botao.webp);border-image-slice:26 fill;color:#ffe9b0}
+#roupas{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+#roupas button{border:0;border-bottom:2px solid #6b5526;background:none;min-height:44px;padding:6px 12px;color:var(--suave)}
+#roupas button:hover,#roupas [aria-pressed=true]{color:var(--ouro);border-color:var(--ouro)}
+#magias{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;list-style:none;margin:18px 0 0;padding:0}
+#magias li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;line-height:1.25;font-size:15px;color:var(--suave)}
+#magias b{display:block;color:var(--creme);font:640 17.5px var(--serif)}
+@media(max-width:800px){#classes .meio>.lados{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){#magias{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:520px) and (min-width:600px){#palco{max-width:80svh}}
+</style>
+<section id="classes" class="faixa"><div class="meio"><div class="lados">
+  <div id="palco" tabindex="0" role="img" aria-label="Personagem em 360 graus. Use as setas esquerda e direita para girar."><canvas id="giro" width="420" height="416"></canvas><p>Arraste para girar</p></div>
+  <div><h2>Três classes</h2><div class="tres" id="tres"></div><p id="sobre"></p><div id="roupas"></div><ul id="magias"></ul></div>
+</div></div></section>
+
+<!-- ================= PODERES DAS PECAS ================= -->
+<style>
+#poderes{background:linear-gradient(var(--noite),#0f0a14 40%,#0a0710)}
+#pecas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 20px}
+#pecas li{text-align:center;font-size:15px;line-height:1.35;color:var(--suave)}
+#pecas .par{position:relative;display:grid;place-items:center;aspect-ratio:1.15;border:22px solid transparent;border-image:url(img/cartao.webp) 24 fill/22px;margin-bottom:10px}
+#pecas .par img:first-child{width:78%;transition:transform .3s;filter:drop-shadow(0 8px 8px #000)}#pecas .par img:last-child{position:absolute;right:-12px;bottom:-14px;width:52px;border-radius:50%;box-shadow:0 0 0 2px #d9a44a,0 0 22px #ff9a2a77}
+#pecas li:hover .par img:first-child{transform:scale(1.12) rotate(-3deg)}
+#pecas b{display:block;font:640 19px/1.2 var(--serif);color:var(--ouro)}
+.clipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px clamp(20px,3vw,44px);margin-top:clamp(40px,5vw,70px)}
+.clipe{width:100%;aspect-ratio:16/9;background:#000;border:3px solid #a47a2e;box-shadow:0 0 0 5px #1a0c06,0 18px 50px #0009}
+.clipes p{margin-top:14px}
+@media(max-width:1000px) and (min-width:621px){#pecas{grid-template-columns:repeat(4,minmax(0,1fr))}#pecas li:nth-child(9){grid-column:2}}
+@media(max-width:620px){#pecas{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.clipes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="poderes" class="faixa"><div class="meio">
+  <div class="topo2"><h2>Cada peça que você veste solta um poder</h2><p>Vestiu o elmo, ganhou o brado. Trocou a capa, puxou os monstros para um redemoinho. As peças ainda vêm em cinco raridades, com bônus diferentes.</p></div>
+  <ul id="pecas"></ul>
+  <div class="clipes">
+    <div><video class="clipe" src="video/c_poder.mp4" poster="video/c_poder.jpg" muted loop playsinline preload="none" aria-label="Guerreiro soltando um poder contra goblins"></video><p>Escolha o poder na barra e solte com o botão direito.</p></div>
+    <div><video class="clipe" src="video/c_vestir.mp4" poster="video/c_vestir.jpg" muted loop playsinline preload="none" aria-label="Inventário preto e dourado, vestindo uma armadura"></video><p>O inventário novo mostra o personagem com tudo o que ele veste.</p></div>
+  </div>
+</div></section>
+
+<!-- ================= CHEFES ================= -->
+<style>
+#chefes{background:linear-gradient(#5d0a0e,#2c0508 70%,var(--noite))}
+#feras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,26px)}
+#feras figure{margin:0;position:relative;overflow:hidden;border:3px solid #c8963c;box-shadow:0 0 0 4px #1a0c06,0 20px 44px #0009;aspect-ratio:1/1.02;background:#120606}
+#feras img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+#feras figure:hover img{transform:scale(1.09)}
+#feras figcaption{position:absolute;inset:auto 0 0;padding:60px 16px 13px;background:linear-gradient(transparent,#070405f2 62%);line-height:1.3;color:var(--creme)}
+#feras b{display:block;font:640 clamp(18px,2vw,26px)/1.15 var(--serif);color:#ffe0a0}
+.vida{display:block;height:9px;margin-top:8px;background:#26090b;border:1px solid #c8963c}.vida i{display:block;height:100%;background:linear-gradient(#ff6a52,#a3130f)}
+@media(max-width:720px){#feras{grid-template-columns:repeat(2,minmax(0,1fr))}#feras figcaption{padding:50px 10px 9px;font-size:14px}}
+</style>
+<section id="chefes" class="faixa"><div class="meio">
+  <div class="topo2"><h2>Seis chefes guardam os reinos</h2><p>Eles caem com esforço de grupo. Quem vence leva itens que não aparecem em nenhum outro lugar.</p></div>
+  <div id="feras"></div>
+</div></section>
+
+<!-- ================= MAPAS ================= -->
+<style>
+#mapas .lados{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(18px,2.6vw,36px)}
+#vista{position:relative;aspect-ratio:16/10;overflow:hidden;border:3px solid #a47a2e;box-shadow:0 0 0 5px #1a0c06,0 0 0 6px #6b4a1a,0 24px 60px #000b;background:#000}
+#vista img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:surge .5s}
+@keyframes surge{from{opacity:0;transform:scale(1.05)}}
+#vista div{position:absolute;inset:auto 0 0;padding:70px clamp(14px,2.4vw,28px) clamp(12px,2vw,22px);background:linear-gradient(transparent,#070405f0);line-height:1.4}
+#vista b{display:block;font:640 clamp(24px,3vw,38px)/1.1 var(--serif);color:var(--ouro)}
+#lista{display:grid;gap:0;align-content:start}
+#lista button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid #8a6a2c66;background:none;min-height:50px;padding:6px 10px;font:640 18.5px var(--serif)}
+#lista small{font:15px "Source Sans 3",sans-serif;color:var(--suave);white-space:nowrap}
+#lista button:hover{color:var(--ouro)}#lista [aria-pressed=true]{color:#ffe9b0;background:linear-gradient(90deg,#8e101588,#8e101500)}
+@media(max-width:860px){#mapas .lados{grid-template-columns:minmax(0,1fr)}#lista{grid-template-columns:1fr 1fr;gap:0 14px}}
+@media(max-width:480px){#lista button{font-size:16.5px;padding-inline:4px}#lista small{font-size:13.5px}}
+</style>
+<section id="mapas" class="faixa"><div class="meio">
+  <div class="topo2"><h2>Um estandarte em cada mapa</h2><p>A guilda que segura o estandarte recebe moedas e bônus. Para tomar um território, um membro precisa resistir ao lado dele.</p></div>
+  <div class="lados"><div id="vista" aria-live="polite"></div><div id="lista"></div></div>
+</div></section>
+
+<!-- ================= VILA E BASE ================= -->
+<style>
+#vila{background:radial-gradient(80% 60% at 70% 20%,#3a240f,#140b08 60%,var(--noite));padding-bottom:0;overflow:hidden}
+#praca{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
+#fala{background:#0f0809;border:3px solid #a47a2e;box-shadow:0 0 0 5px #1a0c06;display:flex;flex-direction:column}
+#fala img{width:100%;aspect-ratio:1.12;object-fit:cover;object-position:50% 20%}
+#fala div{padding:16px 20px 20px;min-height:158px}
+#fala span{color:var(--suave);font-size:16px}#fala q{display:block;margin-top:10px;font-family:var(--serif);font-size:19px;line-height:1.35;quotes:"“" "”"}
+#gente{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px;align-content:start}
+#gente button{border:0;background:none;padding:0;font-size:15px;line-height:1.2}
+#gente img{width:100%;border:3px solid #6b4a1a;margin-bottom:4px;transition:.15s}
+#gente button:hover img,#gente [aria-pressed=true] img{border-color:var(--ouro)}#gente [aria-pressed=true] img{box-shadow:0 0 22px #ffb84a66}
+#gente b{font-weight:600}
+#ruas{display:flex;align-items:end;justify-content:center;margin:40px calc(-1*max(5vw,18px)) 0;height:clamp(150px,24vw,340px);background:linear-gradient(transparent 62%,#3f2c17 62%,#1c120a)}
+#ruas img{height:auto;width:auto;max-width:none;max-height:100%;margin:0 -1.2% 1.2%;filter:drop-shadow(6px 8px 5px #000a) brightness(.92)}
+@media(max-width:860px){#praca{grid-template-columns:minmax(0,1fr)}#fala{flex-direction:row}#fala img{width:38%;aspect-ratio:auto}#fala div{flex:1;min-height:176px}#gente{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:clamp(88px,25vw,120px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#8e1015 #0000;margin-inline:calc(-1*max(5vw,18px));padding:4px max(5vw,18px) 14px;scroll-padding-inline:max(5vw,18px)}#gente button{scroll-snap-align:start}}
+@media(max-width:860px) and (min-width:560px){#fala img{width:190px;aspect-ratio:1}}
+</style>
+<section id="vila" class="faixa"><div class="meio">
+  <div class="topo2"><h2>A vila tem gente, trabalho e mercado</h2><p>Os moradores dão missões, compram o que você coleta e vendem ferramentas. No mercado, quem põe o preço são os jogadores. A moeda é a BETA COIN.</p></div>
+  <div id="praca"><div id="fala" aria-live="polite"><img alt="" id="fala-foto" width="240" height="240"><div><h3 id="fala-nome"></h3><span id="fala-prof"></span><q id="fala-texto"></q></div></div><div id="gente"></div></div>
+  <div class="clipes">
+    <div><video class="clipe" src="video/c_mercado.mp4" poster="video/c_mercado.jpg" muted loop playsinline preload="none" aria-label="Mercado dos jogadores"></video><p>Anuncie o que sobrou da mochila e compre de outros jogadores.</p></div>
+    <div><video class="clipe" src="video/c_construir.mp4" poster="video/c_construir.jpg" muted loop playsinline preload="none" aria-label="Construção de uma base peça por peça"></video><p>Compre um terreno, erga a base e proteja os baús. Em duelo, o rival pode derrubar a parede e saquear.</p></div>
+  </div>
+</div><div id="ruas" aria-hidden="true"></div></section>
+
 <style>
 #video{background:#050304;padding-block:clamp(48px,6vw,84px)}
-#video .topo{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 40px;margin-bottom:24px}
 #video video{width:100%;aspect-ratio:16/9;background:#000;border:3px solid #a47a2e;box-shadow:0 0 0 5px #1a0c06,0 0 0 6px #6b4a1a,0 0 90px #c23a1055}
 #cenas{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
 #cenas button{border:0;border-bottom:2px solid #6b5526;background:none;min-height:44px;padding:6px 14px;color:var(--suave)}
@@ -235,117 +387,46 @@ html{scroll-padding-top:62px}
 #cenas button:hover,#cenas [aria-current=true]{color:var(--ouro);border-color:var(--ouro)}
 </style>
 <section id="video" class="faixa"><div class="meio">
-  <div class="topo"><h2>O jogo rodando</h2><p>Cenas gravadas dentro do ARKON: golens, combate, vila, coleta e construção.</p></div>
+  <div class="topo2"><h2>O vídeo de Arkon</h2><p>Chefes, reinos, batalha, construção e os seis visuais dos heróis.</p></div>
   <video id="trailer" controls playsinline preload="none" poster="video/abertura.jpg" src="video/abertura.mp4"></video>
   <div id="cenas" role="group" aria-label="Pular para a cena"></div>
 </div></section>
 
 <style>
-#combate{background:linear-gradient(#8e1015,#6a0b10);overflow:hidden}
-#combate h2{color:#ffe0a0}
-#combate .texto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 60px;align-items:end}
-#feras{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:end;margin:8px 0 0;position:relative}
-#feras::before{content:"";position:absolute;inset:auto -50vw 0;height:42%;background:linear-gradient(#4b0609,#3a0406)}
-#feras button{position:relative;border:0;background:none;padding:0 0 18px;color:var(--creme);text-align:center;font-size:16px;line-height:1.35}
-#feras canvas{display:block;width:100%;max-width:var(--l);margin:0 auto 10px;filter:drop-shadow(0 22px 10px #1a0002b0)}
-#feras button:hover canvas{filter:drop-shadow(0 22px 10px #1a0002b0) brightness(1.15)}
-#feras b{display:block;font:640 clamp(18px,2.2vw,27px)/1.15 var(--serif);color:#ffe0a0}
-#combate .luta{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center;margin-top:48px}
-.clipe{width:100%;aspect-ratio:16/9;background:#000;border:3px solid #c8963c;box-shadow:0 0 0 5px #1a0c06,0 18px 50px #0009}
-.poderes{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.poderes li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center;line-height:1.3}
-.poderes b{display:block;font-family:var(--serif);font-size:18px;color:#ffe0a0}
-kbd{font:600 15px "Source Sans 3",sans-serif;min-width:34px;text-align:center;padding:4px 9px;border:1px solid #c8963c;border-bottom-width:3px;border-radius:5px;background:#1a0806;color:var(--creme);white-space:nowrap}
-p kbd{padding:0 8px;min-width:0;border-bottom-width:2px}
-@media(max-width:800px){#combate .texto,#combate .luta{grid-template-columns:minmax(0,1fr)}#feras{grid-template-columns:1fr 1.2fr 1fr;margin-inline:-12px}#feras button{font-size:14px}}
-</style>
-<section id="combate" class="faixa"><div class="meio">
-  <div class="texto"><h2>Golens, goblins e javalis</h2><p>Fora dos eventos, as criaturas não começam a briga: elas revidam depois do primeiro golpe. <span id="gesto">Clique</span> em cada uma para ver o ataque.</p></div>
-  <div id="feras"></div>
-  <div class="luta">
-    <video class="clipe" src="video/golens.mp4" poster="video/golens.jpg" muted loop playsinline preload="none" aria-label="Guerreiro lutando à noite contra golens do musgo"></video>
-    <ul class="poderes" id="poderes"></ul>
-  </div>
-</div></section>
-
-<style>
-#vila{background:linear-gradient(#e6c88f,var(--areia) 60%,#c79a55);color:var(--tinta);padding-bottom:0;overflow:hidden}
-#vila h2{color:#6d0b10}
-#vila .texto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 60px;align-items:end;margin-bottom:30px}
-#praca{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
-#fala{background:#1a0d07;color:var(--creme);border:3px solid #a47a2e;box-shadow:0 0 0 5px #3a200c;display:flex;flex-direction:column}
-#fala img{width:100%;aspect-ratio:1.12;object-fit:cover;object-position:50% 20%}
-#fala div{padding:16px 20px 20px;min-height:158px}
-#fala span{color:var(--suave);font-size:16px}#fala q{display:block;margin-top:10px;font-family:var(--serif);font-size:19px;line-height:1.35;quotes:"“" "”"}
-#gente{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px;align-content:start}
-#gente button{border:0;background:none;padding:0;color:var(--tinta);font-size:15px;line-height:1.2}
-#gente img{width:100%;border:3px solid #7a5522;margin-bottom:4px;transition:.15s}
-#gente button:hover img{border-color:#c8191f}#gente [aria-pressed=true] img{border-color:#c8191f;box-shadow:0 0 0 3px #ffe9a8}
-#gente b{font-weight:600}
-#ruas{display:flex;align-items:end;justify-content:center;gap:0;margin:40px calc(-1*max(5vw,18px)) 0;height:clamp(150px,24vw,340px);background:linear-gradient(transparent 62%,#8f6a35 62%,#6f5128)}
-#ruas img{height:auto;width:auto;max-width:none;max-height:100%;margin:0 -1.2% 1.2%;filter:drop-shadow(6px 8px 5px #2a160880)}
-@media(max-width:860px){#vila .texto,#praca{grid-template-columns:minmax(0,1fr)}#fala{flex-direction:row}#fala img{width:38%;aspect-ratio:auto}#fala div{flex:1;min-height:176px}}
-@media(max-width:860px){#gente{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:clamp(88px,25vw,120px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#8e1015 #0000;margin-inline:calc(-1*max(5vw,18px));padding:4px max(5vw,18px) 14px;scroll-padding-inline:max(5vw,18px)}#gente button{scroll-snap-align:start}}
-@media(max-width:860px) and (min-width:560px){#fala img{width:190px;aspect-ratio:1}}
-</style>
-<section id="vila" class="faixa"><div class="meio">
-  <div class="texto"><h2>Dezoito moradores, cada um com um ofício</h2><p>Eles têm nome, casa, horário de trabalho e o que dizer. Dão missões, compram o que você coleta e vendem ferramentas. A moeda é a BETA COIN.</p></div>
-  <div id="praca"><div id="fala" aria-live="polite"><img alt="" id="fala-foto" width="240" height="240"><div><h3 id="fala-nome"></h3><span id="fala-prof"></span><q id="fala-texto"></q></div></div><div id="gente"></div></div>
-  </div><div id="ruas" aria-hidden="true"></div>
-</section>
-
-<style>
-#base{background:radial-gradient(80% 90% at 80% 10%,#3a4a1c,var(--mata) 60%,#10170a)}
-#base .meio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(24px,4vw,60px)}
-#base h3{margin:18px 0 6px}
-#base .cheio{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 60px;align-items:end}
-#materiais{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0;text-align:center;font-size:15px}
-#materiais img{width:64px;margin:0 auto 4px}
-#terrenos{list-style:none;margin:0;padding:0}#terrenos li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #6b7a3a80}
-#terrenos b{color:var(--ouro);font-weight:600;white-space:nowrap}
-@media(max-width:640px){#base .meio,#base .cheio{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){#materiais{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;font-size:14px}#materiais img{width:52px}}
-</style>
-<section id="base" class="faixa"><div class="meio">
-  <div class="cheio"><h2>Uma casa sua, peça por peça</h2><p>Compre um terreno na floresta, corte madeira, quebre pedra e monte a base com 33 peças: fundação, paredes, telhado, forja, horta e móveis.</p></div>
-  <div><video class="clipe" src="video/construir.mp4" poster="video/construir.jpg" muted loop playsinline preload="none" aria-label="Casa sendo construída peça por peça"></video><h3>Construção</h3><p>Aperte <kbd>B</kbd> dentro do seu terreno. Clique coloca a peça; dá para mover, girar, melhorar e demolir.</p></div>
-  <div><video class="clipe" src="video/coletar.mp4" poster="video/coletar.jpg" muted loop playsinline preload="none" aria-label="Guerreiro cortando uma árvore"></video><h3>Treze profissões</h3><p>Lenhador, minerador, pescador, ferreiro, alquimista e outras. Cada nível acelera a coleta e paga BETA COIN.</p></div>
-  <div><h3 style="margin-top:0">O que coletar</h3><ul id="materiais"></ul></div>
-  <div><h3 style="margin-top:0">Terrenos à venda</h3><ul id="terrenos"></ul></div>
-</div></section>
-
-<style>
-#baixar{background:linear-gradient(#0d0706f2,#0d070699 40%,#0d0706e6)}
-#baixar .meio{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
-#baixar .placa{width:min(380px,100%);margin:22px 0 8px -6px}
+#baixar{background:linear-gradient(var(--noite),#0704058c 26%,#070405d9 70%,#070405)}
+#baixar .meio{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+#baixar .placa{width:min(360px,100%);margin:20px 0 6px -4px}
 #baixar ul{padding-left:20px;margin:8px 0 20px}#baixar li::marker{color:var(--ouro)}
 #baixar .fino{font-size:15.5px;color:var(--suave)}
+.baixa{display:flex;align-items:center;gap:14px;border:20px solid transparent;border-image:url(img/botao.webp) 26 fill/20px;margin:14px 0 6px;font:640 20px/1.15 var(--serif);color:#ffe9b0;text-decoration:none;width:min(360px,100%)}.baixa:hover{filter:brightness(1.25)}
+.baixa svg{width:34px;flex:none}
 #teclas{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 24px;border-top:1px solid #8a6a2c80;padding-top:26px}
 #teclas div{display:flex;align-items:center;gap:12px}#teclas h3{grid-column:1/-1}
-footer{background:#050304;padding:26px max(5vw,18px);font-size:15px;color:var(--suave)}footer .meio{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}footer img{height:24px;width:auto}footer a{display:inline-flex;align-items:center;min-height:44px}
-#celular{border:20px solid transparent;border-image:url(img/caixa.webp) 22 fill/20px;margin:18px 0 6px}#celular p{margin-bottom:12px}#celular .pino{border-image-source:url(img/botao.webp);color:#fff}
-@media(max-width:640px){#baixar .meio{grid-template-columns:minmax(0,1fr)}#teclas{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px 12px}}
+kbd{flex:none;font:600 15px "Source Sans 3",sans-serif;min-width:34px;text-align:center;padding:4px 9px;border:1px solid #c8963c;border-bottom-width:3px;border-radius:5px;background:#120a08;color:var(--creme);white-space:nowrap}
+footer{background:#030202;padding:22px max(5vw,18px);font-size:15px;color:var(--suave)}footer .meio{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}footer img{height:58px;width:auto}footer a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:720px){#baixar .meio{grid-template-columns:minmax(0,1fr)}#teclas{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px 12px}}
 </style>
 <section id="baixar" class="faixa"><div class="meio">
-  <img src="img/launcher.webp" width="1500" height="1000" loading="lazy" alt="Launcher do ARKON, com a armadura do Leão, novidades e o botão Jogar">
+  <img src="img/herois.webp" width="1300" height="777" loading="lazy" alt="Elfo, Guerreiro com a armadura do Leão, com a do Dragão Ancestral e com a do Eclipse, e Mago">
   <div>
     <h2>Baixe e entre no jogo</h2>
-    <a class="placa" id="jogar3" href="https://github.com/ffaahsiilva-eng/arkon-jogo/releases/latest/download/ARKON_Instalador.exe" rel="noopener"><img src="img/jogar.webp" width="460" height="140" alt="Jogar: baixar o instalador do ARKON"></a>
-    <p class="fino">Instalador para Windows, 34 MB. O launcher baixa o jogo (cerca de 300 MB) e as próximas atualizações sozinho.</p>
-    <div id="celular" hidden><p>O ARKON roda no computador com Windows. Mande o link para você mesmo e abra lá para instalar.</p><button class="pino" id="mandar" type="button">Enviar o link do site</button></div>
-    <h3 style="margin-top:22px">Novidades da versão 0.0.6</h3>
-    <ul><li>O personagem caminha até a frente quando você o escolhe no lobby</li><li>Cores mais vivas no personagem do lobby</li><li>Novo nome e ícone do ARKON na janela, com a versão</li></ul>
+    <a class="placa" id="jogar3" href="https://github.com/ffaahsiilva-eng/arkon-jogo/releases/latest/download/ARKON_Instalador.exe" rel="noopener"><img src="img/jogar.webp" width="520" height="174" alt="Jogar: baixar o instalador para Windows"></a>
+    <p class="fino">Windows: instalador de 34 MB. Ele baixa o jogo (cerca de 750 MB) e as próximas atualizações sozinho.</p>
+    <a class="baixa" id="android" href="https://github.com/ffaahsiilva-eng/arkon-jogo/releases/latest/download/ARKON.apk" rel="noopener"><svg viewBox="0 0 34 24" fill="none" stroke="#ffe9b0" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 21a14 14 0 0 1 28 0z"/><path d="M8.500 9 5 3.500M25.500 9 29 3.500"/><path d="M11.500 15.500h.1M22.500 15.500h.1" stroke-width="3.4"/></svg>Baixar para Android</a>
+    <p class="fino">Android: aplicativo de 31 MB, que baixa mais 545 MB ao abrir. Prefira o Wi-Fi. Seu personagem é o mesmo no computador e no celular.</p>
+    <h3 style="margin-top:24px" id="versao">Novidades da versão 0.0.72</h3>
+    <ul id="novas"><li>Novo HUD no computador e inventário grande em preto e dourado</li><li>Armadura em uma peça, capacete, botas, capa, asas e montaria</li><li>Cada equipamento tem um poder próprio, com animação</li><li>Administradores com coroa brilhando e nome dourado</li></ul>
     <p class="fino">Se aparecer “O Windows protegeu o computador”, clique em Mais informações e depois em Executar assim mesmo: o programa ainda não tem assinatura paga.</p>
   </div>
   <div id="teclas"><h3>Teclas do jogo</h3></div>
 </div></section>
-<footer><div class="meio"><img src="img/titulo.webp" width="368" height="68" alt="ARKON"><span>Jogo em desenvolvimento, para um jogador neste momento.</span><a href="#inicio">Voltar ao topo</a></div></footer>
+<footer><div class="meio"><img src="img/logo.webp" width="900" height="450" alt="ARKON"><span>Jogo online em desenvolvimento.</span><a href="#inicio">Voltar ao topo</a></div></footer>
 </div>
 
 <noscript><style>#cinema{display:none}body.preso{overflow:auto}</style><p style="position:relative;z-index:9;padding:30px">Ative o JavaScript para ver o vídeo e entrar na sua conta.</p></noscript>
-<script src="cena-imagens.js"></script>
-<script src="cena.js?v=3"></script>
-<script src="site.js?v=4"></script>
+<script src="ranking.js?v=1"></script>
+<script src="cena.js?v=5"></script>
+<script src="site.js?v=5"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
