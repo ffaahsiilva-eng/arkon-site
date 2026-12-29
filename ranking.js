@@ -22,7 +22,9 @@ function brasao(g, tam = 192) {
   return c;
 }
 
-let dados = null, escolhido = null, tudo = false;
+let dados = null, escolhido = null, tudo = false, mortais = [];
+const tempo = m => { m = m || 0; const h = Math.floor(m / 60); return h >= 100 ? n(h) + ' h' : h ? `${h} h ${m % 60} min` : `${m} min`; };
+const jogando = j => j.agora && Date.now() / 1000 - dados.quando < 1200;   // aviso velho não conta: o servidor pode ter desligado
 function pintarGuildas(gs) {
   const tres = [0, 1, 2].map(i => {
     const g = gs[i], li = el('li', { className: g ? '' : 'vaga' }), d = el('div', {}, el('span', { className: 'lugar', textContent: i + 1 + 'º' }), brasao(g));
@@ -46,27 +48,36 @@ function visualDe(j) {      // qual retrato combina com o que ele veste
 const coroa = () => img('img/coroa.webp', { className: 'coroa', title: 'Administrador', alt: 'Administrador', width: 144, height: 94 });
 const guildaDe = j => dados.guildas.find(g => g.nome === j.guilda);
 function pintarJogadores() {
-  const js = dados.jogadores, vazio = !js.length; $('vazio-fila').hidden = !vazio; $('fila').hidden = vazio; $('mais').hidden = tudo || js.length <= 10;
+  const js = mortais = dados.jogadores.filter(j => j.abates > 0).sort((a, b) => b.abates - a.abates || a.mortes - b.mortes), vazio = !js.length; $('vazio-fila').hidden = !vazio; $('fila').hidden = vazio; $('mais').hidden = tudo || js.length <= 10;
   if (vazio) {
     $('vazio-fila').replaceChildren(el('h3', { textContent: 'O primeiro nome ainda não foi escrito' }), el('p', { textContent: 'Chame alguém para um duelo, entre no Ringue de Batalha ou declare guerra com a sua guilda. A primeira vitória abre a lista.' }));
     $('perfil').firstElementChild.replaceChildren(el('div', { className: 'palco' }, img('img/perfil/guerreiro-eclipse-1.webp', { className: 'sombra', width: 360, height: 560 })), el('div', { className: 'vazio' }, el('h3', { textContent: 'Quem será o primeiro?', style: 'justify-content:center' }), el('p', { textContent: 'O perfil do líder aparece aqui, com a armadura que ele estiver usando.' })));
     return;
   }
   $('fila').replaceChildren(...js.slice(0, tudo ? 100 : 10).map((j, i) => {
-    const g = guildaDe(j), b = el('button', { type: 'button', onclick: () => escolher(i, true) }, el('span', { className: 'n', textContent: i + 1 }), img(`img/rosto/${visualDe(j)}.webp`, { className: 'rosto', width: 120, height: 120 }),
+    const g = guildaDe(j), b = el('button', { type: 'button', onclick: () => escolher(j, true) }, el('span', { className: 'n', textContent: i + 1 }), img(`img/rosto/${visualDe(j)}.webp`, { className: 'rosto', width: 120, height: 120 }),
       el('span', { className: 'q' }, el('b', {}, el('span', { textContent: j.nome }), j.adm ? coroa() : null), el('small', {}, `${NOMES[classe(j)]} nível ${n(j.nivel)}`), g ? el('small', {}, brasao(g, 32), g.nome) : null), el('span', { className: 'k' }, n(j.abates), el('small', { textContent: j.abates === 1 ? 'abate' : 'abates' })));
     return el('li', {}, b);
   }));
-  const i = js.findIndex(j => j.nome === escolhido); escolher(i < 0 ? 0 : i);
+  escolher(js.find(j => j.nome === escolhido) || js[0]);
 }
-function escolher(i, rolar) {
-  const j = dados.jogadores[i], g = guildaDe(j); escolhido = j.nome; [...$('fila').children].forEach((li, k) => li.firstChild.setAttribute('aria-pressed', k === i));
-  const palco = el('div', { className: 'palco' }, img(`img/perfil/${visualDe(j)}.webp`, { width: 360, height: 560, alt: `${NOMES[classe(j)]} ${j.nome}`, loading: 'eager' }), el('span', { className: 'medalha', textContent: i + 1 + 'º' })); if (g) palco.append(brasao(g));
+function escolher(j, rolar) {
+  const i = mortais.indexOf(j), g = guildaDe(j); escolhido = j.nome; [...$('fila').children].forEach((li, k) => li.firstChild.setAttribute('aria-pressed', k === i));
+  const palco = el('div', { className: 'palco' }, img(`img/perfil/${visualDe(j)}.webp`, { width: 360, height: 560, alt: `${NOMES[classe(j)]} ${j.nome}`, loading: 'eager' }), i < 0 ? null : el('span', { className: 'medalha', textContent: i + 1 + 'º' })); if (g) palco.append(brasao(g));
   const usa = j.visual.slice(0, 12).filter(x => ICONES.has(x)), ul = el('ul', { 'aria-label': 'Equipamento' }, ...Array.from({ length: Math.max(6, Math.ceil(usa.length / 6) * 6) }, (_, k) => usa[k] ? el('li', { title: nomePeca(usa[k]) }, img(`img/itens/${usa[k]}.webp`, { alt: nomePeca(usa[k]), width: 128, height: 128 })) : el('li')));
   const num = (t, v) => el('div', {}, el('dt', { textContent: t }), el('dd', { textContent: v }));
   $('perfil').firstElementChild.replaceChildren(palco, el('div', { className: 'ficha' }, el('h3', {}, j.nome, j.adm ? coroa() : null), el('p', { className: 'sub', textContent: `${NOMES[classe(j)]} nível ${n(j.nivel)}` + (g ? `, da guilda ${g.nome}` : ', sem guilda') }),
-    el('dl', {}, num('Abates', n(j.abates)), num('Mortes', n(j.mortes)), num('Abates por morte', (j.abates / Math.max(1, j.mortes)).toLocaleString('pt-BR', { maximumFractionDigits: 1 }))), ul, j.luta ? el('p', { className: 'sub', style: 'margin-top:10px;font-size:15px', textContent: 'Última vitória ' + faz(j.luta) }) : null));
-  if (rolar && innerWidth <= 860) $('perfil').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el('dl', {}, num('Abates', n(j.abates)), num('Mortes', n(j.mortes)), num('Tempo online', tempo(j.online))), ul, j.luta ? el('p', { className: 'sub', style: 'margin-top:10px;font-size:15px', textContent: 'Última vitória ' + faz(j.luta) }) : null));
+  if (rolar && (rolar === 'sempre' || innerWidth <= 860)) $('perfil').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+// quem passou mais tempo no jogo: os três primeiros de corpo inteiro, os outros em lista
+function pintarTempo() {
+  const js = dados.jogadores.filter(j => j.online > 0).sort((a, b) => b.online - a.online || (a.nome < b.nome ? -1 : 1)).slice(0, 10);
+  $('vazio-tempo').hidden = js.length > 0; $('veteranos').hidden = !js.length; $('vigilia').hidden = js.length < 4;
+  const quem = j => el('b', {}, el('span', { textContent: j.nome }), j.adm ? coroa() : null), sinal = j => jogando(j) ? el('small', { className: 'agora', textContent: 'Jogando agora' }) : null;
+  $('veteranos').replaceChildren(...js.slice(0, 3).map((j, i) => el('li', {}, el('button', { type: 'button', className: 'ouro', onclick: () => escolher(j, 'sempre') }, el('span', { className: 'cena' }, img(`img/perfil/${visualDe(j)}.webp`, { width: 360, height: 560 }), el('span', { className: 'medalha', textContent: i + 1 + 'º' })),
+    el('span', { className: 'q' }, quem(j), el('strong', { textContent: tempo(j.online) }), el('small', { textContent: `${NOMES[classe(j)]} nível ${n(j.nivel)}` }), sinal(j))))));
+  $('vigilia').replaceChildren(...js.slice(3).map((j, i) => el('li', {}, el('button', { type: 'button', onclick: () => escolher(j, 'sempre') }, el('span', { className: 'n', textContent: i + 4 }), img(`img/rosto/${visualDe(j)}.webp`, { className: 'rosto', width: 120, height: 120 }), el('span', { className: 'q' }, quem(j), el('small', { textContent: `${NOMES[classe(j)]} nível ${n(j.nivel)}` }), sinal(j)), el('span', { className: 'k', textContent: tempo(j.online) })))));
 }
 $('mais').onclick = () => { tudo = true; pintarJogadores(); };
 function faz(s) {
@@ -79,10 +90,10 @@ async function buscar() {
   try {
     const r = await fetch(RANK, { signal: AbortSignal.timeout?.(20000) }); if (!r.ok) throw 0;
     const d = await r.json(), mudou = JSON.stringify(d) !== JSON.stringify(dados); dados = d;
-    if (mudou) { pintarGuildas(d.guildas); pintarJogadores(); }
+    if (mudou) { pintarGuildas(d.guildas); pintarJogadores(); pintarTempo(); }
     $('frescor').textContent = d.quando ? `Direto do servidor do jogo. Última mudança ${faz(d.quando)}.` : 'Direto do servidor do jogo.';
   } catch {
-    if (!dados) { dados = { guildas: [], jogadores: [] }; pintarGuildas([]); pintarJogadores(); dados = null; }
+    if (!dados) { dados = { guildas: [], jogadores: [] }; pintarGuildas([]); pintarJogadores(); pintarTempo(); dados = null; }
     $('frescor').replaceChildren('O ranking não respondeu agora. ', el('button', { type: 'button', textContent: 'Tentar de novo', onclick: buscar }));
   }
   indo = false;
