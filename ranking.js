@@ -67,12 +67,23 @@ function escolher(j, rolar) {
   const usa = j.visual.slice(0, 12).filter(x => ICONES.has(x)), ul = el('ul', { 'aria-label': 'Equipamento' }, ...Array.from({ length: Math.max(6, Math.ceil(usa.length / 6) * 6) }, (_, k) => usa[k] ? el('li', { title: nomePeca(usa[k]) }, img(`img/itens/${usa[k]}.webp`, { alt: nomePeca(usa[k]), width: 128, height: 128 })) : el('li')));
   const num = (t, v) => el('div', {}, el('dt', { textContent: t }), el('dd', { textContent: v }));
   $('perfil').firstElementChild.replaceChildren(palco, el('div', { className: 'ficha' }, el('h3', {}, j.nome, j.adm ? coroa() : null), el('p', { className: 'sub', textContent: `${NOMES[classe(j)]} nível ${n(j.nivel)}` + (g ? `, da guilda ${g.nome}` : ', sem guilda') }),
-    el('dl', {}, num('Abates', n(j.abates)), num('Mortes', n(j.mortes)), num('Tempo online', tempo(j.online))), ul, j.luta ? el('p', { className: 'sub', style: 'margin-top:10px;font-size:15px', textContent: 'Última vitória ' + faz(j.luta) }) : null));
+    el('dl', {}, num('Abates', n(j.abates)), num('Mortes', n(j.mortes)), num('Eventos vencidos', n(j.vitorias)), num('Tempo online', tempo(j.online))), ul, j.luta ? el('p', { className: 'sub', style: 'margin-top:10px;font-size:15px', textContent: 'Último abate ' + faz(j.luta) }) : null));
   if (rolar && (rolar === 'sempre' || innerWidth <= 860)) $('perfil').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+// melhores jogadores: quem mais venceu eventos dos administradores. O campeão de corpo inteiro, os outros em lista
+const EVENTOS = { vila: 'Defesa da vila', mina: 'Mina perdida', mundial: 'Criatura lendária', ruinas: 'Ruínas secretas', caravana: 'Caravana em viagem', fenda: 'Fenda desconhecida' };
+const doEvento = j => { const e = EVENTOS[j.evento] || (j.evento || '').replace(/^(o|a|um|uma) /i, ''); return (e ? e + ', ' : 'Última vitória ') + faz(j.venceu); };
+function pintarMelhores() {
+  const js = dados.jogadores.filter(j => j.vitorias > 0 && !j.outro).sort((a, b) => b.vitorias - a.vitorias || a.venceu - b.venceu).slice(0, 10), v = j => j.vitorias === 1 ? 'evento vencido' : 'eventos vencidos';
+  $('vazio-melhores').hidden = js.length > 0; $('campeoes').hidden = !js.length; $('campeoes').classList.toggle('so', js.length === 1); $('seguidores').hidden = js.length < 2;
+  const quem = j => el('b', {}, el('span', { textContent: j.nome }), j.adm ? coroa() : null), c = js[0];
+  $('campeao').replaceChildren(...(c ? [el('button', { type: 'button', className: 'ouro', onclick: () => escolher(c, 'sempre') }, el('span', { className: 'cena' }, img(`img/perfil/${visualDe(c)}.webp`, { width: 360, height: 560 }), el('span', { className: 'medalha', textContent: '1º' })),
+    el('span', { className: 'q' }, quem(c), el('strong', {}, `${n(c.vitorias)} ${v(c)}`), el('small', { textContent: `${NOMES[classe(c)]} nível ${n(c.nivel)}${c.guilda ? ', da guilda ' + c.guilda : ''}` }), el('small', { textContent: doEvento(c) })))] : []));
+  $('seguidores').replaceChildren(...js.slice(1).map((j, i) => el('li', {}, el('button', { type: 'button', onclick: () => escolher(j, 'sempre') }, el('span', { className: 'n', textContent: i + 2 }), img(`img/rosto/${visualDe(j)}.webp`, { className: 'rosto', width: 120, height: 120 }), el('span', { className: 'q' }, quem(j), el('small', { textContent: doEvento(j) })), el('span', { className: 'k' }, n(j.vitorias), el('small', { textContent: j.vitorias === 1 ? 'vitória' : 'vitórias' }))))));
 }
 // quem passou mais tempo no jogo: os três primeiros de corpo inteiro, os outros em lista
 function pintarTempo() {
-  const js = dados.jogadores.filter(j => j.online > 0).sort((a, b) => b.online - a.online || (a.nome < b.nome ? -1 : 1)).slice(0, 10);
+  const js = dados.jogadores.filter(j => j.online > 0 && !j.outro).sort((a, b) => b.online - a.online || (a.nome < b.nome ? -1 : 1)).slice(0, 10);
   $('vazio-tempo').hidden = js.length > 0; $('veteranos').hidden = !js.length; $('vigilia').hidden = js.length < 4;
   const quem = j => el('b', {}, el('span', { textContent: j.nome }), j.adm ? coroa() : null), sinal = j => jogando(j) ? el('small', { className: 'agora', textContent: 'Jogando agora' }) : null;
   $('veteranos').replaceChildren(...js.slice(0, 3).map((j, i) => el('li', {}, el('button', { type: 'button', className: 'ouro', onclick: () => escolher(j, 'sempre') }, el('span', { className: 'cena' }, img(`img/perfil/${visualDe(j)}.webp`, { width: 360, height: 560 }), el('span', { className: 'medalha', textContent: i + 1 + 'º' })),
@@ -90,10 +101,10 @@ async function buscar() {
   try {
     const r = await fetch(RANK, { signal: AbortSignal.timeout?.(20000) }); if (!r.ok) throw 0;
     const d = await r.json(), mudou = JSON.stringify(d) !== JSON.stringify(dados); dados = d;
-    if (mudou) { pintarGuildas(d.guildas); pintarJogadores(); pintarTempo(); }
+    if (mudou) { pintarGuildas(d.guildas); pintarJogadores(); pintarMelhores(); pintarTempo(); }
     $('frescor').textContent = d.quando ? `Direto do servidor do jogo. Última mudança ${faz(d.quando)}.` : 'Direto do servidor do jogo.';
   } catch {
-    if (!dados) { dados = { guildas: [], jogadores: [] }; pintarGuildas([]); pintarJogadores(); pintarTempo(); dados = null; }
+    if (!dados) { dados = { guildas: [], jogadores: [] }; pintarGuildas([]); pintarJogadores(); pintarMelhores(); pintarTempo(); dados = null; }
     $('frescor').replaceChildren('O ranking não respondeu agora. ', el('button', { type: 'button', textContent: 'Tentar de novo', onclick: buscar }));
   }
   indo = false;

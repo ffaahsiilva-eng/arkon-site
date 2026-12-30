@@ -241,14 +241,27 @@ html{scroll-padding-top:66px}
 #perfil .ficha{padding:14px 6px 2px}
 #perfil h3{display:flex;align-items:center;gap:10px;font-size:29px;overflow-wrap:anywhere}#perfil h3 .coroa{width:36px}
 #perfil .sub{color:var(--suave)}
-#perfil dl{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;text-align:center;border-block:1px solid #b9792a66}
-#perfil dl div{padding:9px 4px}#perfil dl div+div{border-left:1px solid #b9792a44}#perfil dt{font-size:14.5px;color:var(--suave)}#perfil dd{margin:0;font:700 27px/1.1 var(--serif);color:var(--ouro)}
+#perfil dl{display:grid;grid-template-columns:repeat(2,1fr);margin:14px 0;text-align:center;border-block:1px solid #b9792a66}
+#perfil dl div{padding:9px 4px}#perfil dl div:nth-child(even){border-left:1px solid #b9792a44}#perfil dl div:nth-child(n+3){border-top:1px solid #b9792a44}#perfil dt{font-size:14.5px;color:var(--suave)}#perfil dd{margin:0;font:700 27px/1.1 var(--serif);color:var(--ouro)}
 #perfil ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 #perfil li{aspect-ratio:1;display:grid;place-items:center;border:1px solid #8a6a2c;background:radial-gradient(#2a1c14,#0c0809)}#perfil li img{width:86%}#perfil li:empty{opacity:.4}
 #perfil .vazio{text-align:center;padding:16px 8px 8px}#perfil .vazio p{margin:8px auto 0;color:var(--suave)}
 #perfil .sombra{filter:brightness(0) drop-shadow(0 0 18px #c23a10)!important;opacity:.85}
 #vazio-fila{border:22px solid transparent;border-image:url(img/cartao.webp) 24 fill/22px;padding:10px 12px}#vazio-fila p{margin-top:8px}
 #mais{margin:10px auto 0;display:block}
+/* melhores jogadores */
+#melhores{margin-bottom:clamp(56px,7vw,96px)}
+#campeoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(18px,3vw,40px);align-items:start}#campeoes.so{grid-template-columns:minmax(0,620px)}
+#campeoes[hidden]{display:none}
+#campeao button{width:100%;padding:0;background:none;text-align:center;transition:filter .15s}#campeao button:hover{filter:brightness(1.18)}
+#campeao .cena{display:block;position:relative;margin:-8px -8px 0;height:clamp(300px,32vw,430px);background:linear-gradient(#07040500 66%,#0b0708),radial-gradient(50% 60% at 50% 42%,#ffc94a55,#0000),url(img/altar.webp) 50% 82%/cover;overflow:hidden}
+#campeao .cena>img{position:absolute;left:50%;bottom:4%;height:92%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 14px 10px #000a)}
+#campeao .medalha{position:absolute;right:12px;top:10px;font:700 46px/1 var(--serif);color:#ffe9a8;text-shadow:0 2px 0 #4a2606,0 0 18px #000}
+#campeao .q{display:grid;justify-items:center;padding-top:10px;line-height:1.35}#campeao b{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;font:640 clamp(21px,2.2vw,28px) var(--serif);color:#fff}#campeao b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#campeao strong{font:700 clamp(25px,3vw,40px)/1.15 var(--serif);color:var(--ouro)}#campeao small{font-size:15px;color:var(--suave);overflow-wrap:anywhere}
+#campeoes .fila .n{color:var(--suave);font-size:25px}#campeoes .fila li:nth-child(1) .n{color:#e2e6ee}#campeoes .fila li:nth-child(2) .n{color:#e39a5c}
+#vazio-melhores{border:22px solid transparent;border-image:url(img/cartao.webp) 24 fill/22px;padding:10px 12px;max-width:720px}#vazio-melhores p{margin-top:8px}
+@media(max-width:860px){#campeoes{grid-template-columns:minmax(0,1fr)}}
 /* tempo online */
 #tempo{margin-top:clamp(56px,7vw,96px)}
 #veteranos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1.16fr 1fr 1fr;gap:clamp(10px,1.8vw,24px);align-items:end}
@@ -272,6 +285,11 @@ small.agora{color:#8fe07a!important}small.agora::before{content:"";width:9px;hei
   <ol id="outras" start="4" hidden></ol>
   <div id="como"><p><b>+10</b></p><p>Cada rival derrotado em duelo, no ringue ou na guerra vale 10 pontos para a guilda de quem venceu. A mesma pessoa só volta a valer depois de 10 minutos, e colegas de guilda não contam.</p></div>
 
+  <div id="melhores">
+    <div class="topo2"><h2>Melhores jogadores</h2><p>Quem mais venceu os eventos dos administradores. Em cada evento, a vitória é do jogador que mais ajudou.</p></div>
+    <div id="campeoes" hidden><div id="campeao"></div><ol id="seguidores" class="fila" start="2"></ol></div>
+    <div id="vazio-melhores" hidden><h3>O primeiro campeão ainda não apareceu</h3><p>Fique de olho nos avisos do jogo. Quando um administrador abrir um evento, participe e ajude mais que todos.</p></div>
+  </div>
   <div id="assassinos">
     <div class="topo2"><h2>Assassinos de Arkon</h2><p>Quem mais derrotou jogadores em duelos, no ringue e na guerra. <span id="gesto">Clique</span> em um nome para ver o perfil.</p></div>
     <div id="mortais"><div><ol id="fila" class="fila"></ol><button id="mais" class="claro" type="button" hidden>Mostrar mais</button><div id="vazio-fila" hidden></div></div><div id="perfil" class="ouro" aria-live="polite"><div></div></div></div>
@@ -443,7 +461,7 @@ footer{background:#030202;padding:22px max(5vw,18px);font-size:15px;color:var(--
 </div>
 
 <noscript><style>#cinema{display:none}body.preso{overflow:auto}</style><p style="position:relative;z-index:9;padding:30px">Ative o JavaScript para ver o vídeo e entrar na sua conta.</p></noscript>
-<script src="ranking.js?v=2"></script>
+<script src="ranking.js?v=3"></script>
 <script src="cena.js?v=5"></script>
 <script src="site.js?v=5"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
