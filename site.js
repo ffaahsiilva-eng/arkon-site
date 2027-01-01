@@ -254,7 +254,9 @@ function laco(agora) {
 
 /* ---------- versão mais nova: o site lê do lugar onde o jogo é publicado ---------- */
 fetch('https://api.github.com/repos/ffaahsiilva-eng/arkon-jogo/releases/latest').then(r => r.ok ? r.json() : null).then(d => {
-  const v = /(\d+\.\d+\.\d+)/.exec(d?.name || ''); if (!v || v[1] === '0.0.72') return;
+  const v = /(\d+\.\d+\.\d+)/.exec(d?.name || ''), as = d?.assets || [], mb = x => Math.round(x / 1e6), apk = as.find(a => a.name === 'ARKON.apk'), jogo = as.filter(a => /^celular_.+\.zip$/.test(a.name)).reduce((t, a) => t + a.size, 0);
+  if (apk && jogo) $('tam-android').textContent = `Android${v ? ', versão ' + v[1] : ''}: aplicativo de ${mb(apk.size)} MB, que baixa mais ${mb(jogo)} MB ao abrir. Atualizado em ${new Date(Math.max(...as.filter(a => a === apk || /^celular_/.test(a.name)).map(a => +new Date(a.updated_at)))).toLocaleDateString('pt-BR')}.`;
+  if (!v || v[1] === '0.0.72') return;
   const l = (d.body || '').split('\n').map(x => x.trim()).filter(x => /^[-*] /.test(x)).map(x => x.slice(2)).slice(0, 8);
   if (l.length) { $('versao').textContent = 'Novidades da versão ' + v[1]; $('novas').replaceChildren(...l.map(x => Object.assign(document.createElement('li'), { textContent: x }))); }
 }).catch(() => 0);

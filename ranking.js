@@ -38,7 +38,7 @@ function pintarGuildas(gs) {
   });
   $('podio').replaceChildren(...tres);
   $('outras').hidden = gs.length < 4;
-  $('outras').replaceChildren(...gs.slice(3, 20).map((g, i) => el('li', {}, el('strong', { textContent: i + 4 }), brasao(g, 64), el('div', {}, el('b', { textContent: `[${g.sigla}] ${g.nome}` }), el('br'), el('span', { textContent: `Líder: ${g.lider}, ${plural(g.membros, 'membro', 'membros')}` })), el('strong', { textContent: n(g.pontos) }))));
+  $('outras').replaceChildren(...gs.slice(3, 20).map((g, i) => el('li', {}, el('strong', { textContent: i + 4 }), brasao(g, 64), el('div', {}, el('b', { textContent: `[${g.sigla}] ${g.nome}` }), el('br'), el('span', { textContent: `${g.lider ? `Líder: ${g.lider}, ` : ''}${plural(g.membros, 'membro', 'membros')}` })), el('strong', { textContent: n(g.pontos) }))));
 }
 const classe = j => ({ mago: 'mago', elfo: 'elfo' }[j.visual[12]] || 'guerreiro'), NOMES = { guerreiro: 'Guerreiro', mago: 'Mago', elfo: 'Elfo' };
 function visualDe(j) {      // qual retrato combina com o que ele veste

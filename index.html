@@ -450,7 +450,7 @@ footer{background:#030202;padding:22px max(5vw,18px);font-size:15px;color:var(--
     <a class="placa" id="jogar3" href="https://github.com/ffaahsiilva-eng/arkon-jogo/releases/latest/download/ARKON_Instalador.exe" rel="noopener"><img src="img/jogar.webp" width="520" height="174" alt="Jogar: baixar o instalador para Windows"></a>
     <p class="fino">Windows: instalador de 34 MB. Ele baixa o jogo (cerca de 750 MB) e as próximas atualizações sozinho.</p>
     <a class="baixa" id="android" href="https://github.com/ffaahsiilva-eng/arkon-jogo/releases/latest/download/ARKON.apk" rel="noopener"><svg viewBox="0 0 34 24" fill="none" stroke="#ffe9b0" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 21a14 14 0 0 1 28 0z"/><path d="M8.500 9 5 3.500M25.500 9 29 3.500"/><path d="M11.500 15.500h.1M22.500 15.500h.1" stroke-width="3.4"/></svg>Baixar para Android</a>
-    <p class="fino">Android: aplicativo de 31 MB, que baixa mais 545 MB ao abrir. Prefira o Wi-Fi. Seu personagem é o mesmo no computador e no celular.</p>
+    <p class="fino"><span id="tam-android">Android: aplicativo de 31 MB, que baixa mais 565 MB ao abrir.</span> Prefira o Wi-Fi. Seu personagem é o mesmo no computador e no celular.</p>
     <h3 style="margin-top:24px" id="versao">Novidades da versão 0.0.72</h3>
     <ul id="novas"><li>Novo HUD no computador e inventário grande em preto e dourado</li><li>Armadura em uma peça, capacete, botas, capa, asas e montaria</li><li>Cada equipamento tem um poder próprio, com animação</li><li>Administradores com coroa brilhando e nome dourado</li></ul>
     <p class="fino">Se aparecer “O Windows protegeu o computador”, clique em Mais informações e depois em Executar assim mesmo: o programa ainda não tem assinatura paga.</p>
@@ -461,9 +461,9 @@ footer{background:#030202;padding:22px max(5vw,18px);font-size:15px;color:var(--
 </div>
 
 <noscript><style>#cinema{display:none}body.preso{overflow:auto}</style><p style="position:relative;z-index:9;padding:30px">Ative o JavaScript para ver o vídeo e entrar na sua conta.</p></noscript>
-<script src="ranking.js?v=3"></script>
+<script src="ranking.js?v=4"></script>
 <script src="cena.js?v=5"></script>
-<script src="site.js?v=5"></script>
+<script src="site.js?v=6"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
